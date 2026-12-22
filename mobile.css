@@ -1,0 +1,136 @@
+#mobile-dock,.mobile-quick{display:none}
+@media(max-width:800px){
+  :root{--dock-space:calc(74px + env(safe-area-inset-bottom));scroll-padding-bottom:var(--dock-space)}
+  #game-shell{padding:0 10px calc(var(--dock-space) + 16px);min-height:100svh}
+  #game-shell :is(a,button){-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  #game-shell :is(select,input){max-width:100%;font-size:16px}
+  #game-shell button:active:not(:disabled){filter:brightness(1.25)}
+  #mobile-dock{
+    display:grid;grid-template-columns:repeat(5,1fr);position:fixed;z-index:60;inset:auto 0 0;
+    padding:0 4px env(safe-area-inset-bottom);border-top:1px solid #c29754;
+    background:linear-gradient(#2e2920,#181613 85%);box-shadow:0 -5px 20px #100b0888;
+  }
+  #mobile-dock>*{
+    display:flex;position:relative;align-items:center;justify-content:center;flex-direction:column;
+    height:66px;gap:3px;color:#d6bf98;text-decoration:none;font:600 13px serif;
+    border:0;background:none;padding:0;letter-spacing:.08em;
+  }
+  #mobile-dock svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.65}
+  #mobile-dock :is([aria-current],.current){
+    color:#ffe1a0;background:linear-gradient(#a96b3459,transparent);
+    box-shadow:inset 0 2px #ffd584;
+  }
+  #mobile-dock [href="#city"] svg{
+    box-sizing:content-box;padding:8px;width:32px;height:32px;margin-top:-18px;
+    background:radial-gradient(#a9442c,#5a2119);border:2px solid #e1ac5c;
+    border-radius:50%;color:#ffe1a3;box-shadow:0 2px 8px #0d0705,inset 0 0 0 3px #431c16;
+  }
+  #game-shell:has(#mission-badge:not([hidden])) #mobile-more:after{
+    content:'';position:absolute;top:8px;left:calc(50% + 10px);width:8px;height:8px;border-radius:50%;background:#d83c2c;border:1px solid #ffca85;
+  }
+  body:has(#mobile-menu[open]){overflow:hidden}
+  #mobile-menu{
+    position:fixed;inset:auto 0 0;width:100%;max-width:none;max-height:92dvh;margin:0;
+    padding:16px 14px calc(18px + env(safe-area-inset-bottom));overscroll-behavior:contain;
+    background:linear-gradient(155deg,#3d281d,#1d1712 66%);border:1px solid #a97a40;
+    border-radius:18px 18px 0 0;color:#ffe4b8;
+  }
+  #mobile-menu::backdrop{background:#090604b8}
+  #mobile-menu form{position:absolute;right:14px;top:14px}
+  #mobile-menu form button{width:42px;height:42px;border-radius:50%;border:1px solid #ae834e;background:#241912;color:#ecc488;font-size:24px}
+  #mobile-menu .top{display:block;margin:0}
+  #mobile-menu .identity{margin:0 45px 16px 0}
+  #mobile-menu .view-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;background:none;padding:0;border:0}
+  #mobile-menu .view-nav>*{display:flex;align-items:center;justify-content:center;border:1px solid #805c38;background:linear-gradient(#422f20,#2b1d14);color:#ffe0af;min-height:50px;padding:6px 0;font-size:14px;gap:4px}
+  #mobile-menu .view-nav [aria-current]{border-color:#f2be70;background:#75321f}
+  #mobile-menu #shop-link{white-space:normal;flex-wrap:wrap;gap:2px;font-size:12px}
+  #mobile-menu #vip-badge{font-size:10px}
+  #mobile-menu .toolbar:has(button:not([hidden])){margin-top:10px}
+  /* Persistent city resources and production */
+  #capital-bar{
+    margin:0 -10px 10px;padding:calc(6px + env(safe-area-inset-top)) 10px 7px;
+    background:linear-gradient(120deg,#1a2522,#101918);border-bottom:1px solid #967343;
+  }
+  #capital-bar .city-wallet{gap:5px;margin-bottom:5px}
+  #capital-bar .city-wallet .city-hero{padding:0;border:none;background:transparent;border-radius:0;box-shadow:none}
+  #capital-bar .city-hero-copy{width:100%;gap:5px}
+  #capital-bar .city-hero-name{font-size:16px;letter-spacing:.04em}
+  #capital-bar .city-hero-name:before{content:'漢';display:inline-block;background:#782c21;border:1px solid #d2a361;color:#f9cd7d;padding:3px;border-radius:4px;margin-right:6px;font:700 15px serif}
+  #capital-bar .city-hero-copy span{padding:2px 4px;font-size:11px;border:0;background:none;color:#d6c29e}
+  #capital-bar #city-nation-title{margin-left:auto;color:#ffce87}
+  #capital-bar .city-wallet>div:not(.city-hero){background:#0c1313;border:1px solid #665135;min-height:32px;border-radius:5px}
+  #capital-bar .city-wallet strong{font-size:14px}
+  #capital-bar .city-production{border:0;background:none;padding:0;margin:0;box-shadow:none;gap:5px}
+  #capital-bar #city-pending{font-size:11px;line-height:1.4;color:#ead8b7}
+  #capital-bar .city-production-controls{display:grid;grid-template-columns:1fr 1.55fr .95fr;gap:6px}
+  #capital-bar .city-production-controls>*{display:grid;grid-auto-flow:column;place-items:center;justify-content:center;gap:3px;min-height:36px;margin:0;padding:3px;white-space:nowrap}
+  #capital-bar .city-production-controls a{grid-column:auto;justify-self:stretch;border:1px solid #806844;border-radius:5px;color:#f4cd90}
+  /* Keep the illustrated main city and its direct actions above construction. */
+  #city-view{padding:0}
+  #city-view>.city-heading{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;margin:0}
+  #city-view .city-tabs{margin:0 auto 9px;gap:5px}
+  #city-view .city-tabs button{min-height:40px;padding:5px}
+  #city-panel-main:not([hidden]){display:flex;flex-direction:column;gap:10px}
+  #city-panel-main .town-scene{order:-2;margin:0;border-radius:10px}
+  #city-panel-main .town-tools{padding:6px 8px;gap:5px}
+  #city-panel-main .town-tools button{min-width:36px;min-height:36px;padding:4px 7px}
+  #town-map{aspect-ratio:16/10;background-size:cover}
+  #town-map .town-site{font-size:clamp(11px,3vw,14px);padding:5px;border-width:1px;min-height:32px}
+  #town-map .town-site[data-busy=true]{width:24%;white-space:normal}
+  #city-panel-main .city-queue-panel{margin:0}
+  #city-panel-main .city-queue-head{display:grid;grid-template-columns:auto 1fr;gap:4px 8px}
+  #city-panel-main #city-queue-status{grid-column:1/-1;font-size:14px}
+  #city-panel-main .city-queue-head a{justify-self:start;font-size:12px}
+  #city-panel-main .city-queue-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+  #city-panel-main .city-queue-slot{font-size:12px;padding:7px 2px;text-align:center;align-content:center}
+  #city-panel-main .city-queue-slot:has(.city-queue-timer){grid-column:span 2}
+  #city-panel-main .city-queue-slot small{font-size:11px}
+  .mobile-quick{display:grid;order:-1;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  .mobile-quick a{
+    display:flex;align-items:flex-end;justify-content:center;height:clamp(74px,22vw,128px);padding:7px;
+    background:linear-gradient(transparent 25%,#180d08ed),var(--art) center 34%/cover;
+    border:1px solid #ac824b;border-radius:8px;color:#ffe9b8;font:700 17px serif;
+    text-decoration:none;letter-spacing:.16em;text-shadow:0 1px 4px black;
+  }
+  .mobile-quick [href="#summon"]{--art:url(art/general-lu-bu.png)}
+  .mobile-quick [href="#travel"]{--art:url(art/travel-clouds.png)}
+  .mobile-quick [href="#campaign"]{--art:url(art/hulao.png)}
+  /* The capital bar already shows grain and silver. Keep territory income
+     and urgent defense notices above the map, with the faction report below. */
+  #world-view:not([hidden]){display:flex;flex-direction:column;gap:8px;padding:0}
+  #world-view>.city-heading{display:flex;flex-flow:row wrap;align-items:center;justify-content:space-between;gap:4px;margin:0}
+  #world-heading{font-size:22px}
+  #world-view>.city-heading p{display:none}
+  #world-view .world-heading-status{font-size:12px;gap:2px}
+  #world-view .world-wallet{grid-template-columns:minmax(0,1fr) auto;margin:0}
+  #world-view .world-wallet>div:nth-child(-n+2){display:none}
+  #world-view #world-pending{font-size:13px}
+  #world-collect{font-size:13px;padding:6px}
+  #world-view .war-board{order:1;margin:0}
+  #world-alert{margin:0}
+  #world-view .world-legend{gap:5px;padding:6px;font-size:11px}
+  #world-view .world-map-toolbar{display:grid;grid-template-columns:1.2fr 1fr;padding:6px;gap:5px}
+  #world-view .world-map-toolbar label{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px}
+  #world-view .world-map-toolbar label:first-child{grid-column:1/-1}
+  #world-view .world-map-toolbar select{width:100%;padding:6px 2px}
+  #world-view .world-scroll{max-height:clamp(260px,46svh,480px);padding:0}
+  #world-view .world-layout{min-width:0}
+  #palace-view[data-section=map] .palace-hero-content{padding:6px 8px;gap:6px}
+  #palace-view[data-section=map] .palace-hero-content h2{font-size:18px}
+  #palace-view[data-section=map] .palace-hero-content p{font-size:11px}
+  #palace-view[data-section=map] .palace-hero-content a{font-size:12px}
+  #palace-view[data-section=map] .palace-tabs button{min-height:36px}
+}
+@media(max-width:365px){
+  #world-view .world-map-toolbar label:not(:first-child){grid-template-columns:minmax(0,1fr)}
+  #city-panel-main .city-queue-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #capital-bar .city-wallet span,#capital-bar .city-production-controls>*{font-size:11px}
+  #capital-bar .city-hero-name{font-size:14px}
+  #capital-bar .city-hero-copy{gap:1px}
+  #town-map .town-site{font-size:10px;padding:3px}
+}
+@media(max-height:520px) and (max-width:800px){
+  #capital-bar{position:relative}
+  #mobile-dock>*{height:48px;flex-direction:row;font-size:12px}
+  #mobile-dock svg,#mobile-dock [href="#city"] svg{width:20px;height:20px;margin:0;padding:2px}
+}

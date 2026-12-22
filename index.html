@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="palace.css">
   <link rel="stylesheet" href="login.css">
   <link rel="stylesheet" href="duel.css">
+  <link rel="stylesheet" href="mobile.css">
   <script defer src="login.js"></script>
   <template id="game-scripts">
   <script defer src="vendor/phaser.min.js"></script>
@@ -38,6 +39,7 @@
   <script defer src="campaign.js"></script>
   <script defer src="gear.js"></script>
   <script defer src="navigation.js"></script>
+  <script defer src="mobile.js"></script>
   <script defer src="forge.js"></script>
   <script defer src="city-map.js"></script>
   <script defer src="city.js"></script>
@@ -88,6 +90,14 @@
       <section class="city-production" aria-labelledby="city-production-heading"><div><h3 id="city-production-heading">城池產出 <small>最多累積 8 小時</small></h3><p id="city-pending"></p></div><div class="city-production-controls"><button type="button" id="city-collect" class="city-primary">收取資源</button><button type="button" id="city-accelerate" class="city-action">使用產量加速符 <span id="city-accelerator-count">0</span></button><a href="#shop" class="library-link">前往商城</a></div></section>
       <output id="capital-feedback" hidden></output>
     </div>
+    <nav id="mobile-dock" aria-label="常用功能">
+      <a href="#world"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 7l9-3 8 3 9-3v21l-9 3-8-3-9 3zM12 4v9m8 5v10M6 20l5-6 4 4 6-8 5 5"/></svg>天下</a>
+      <a href="#generals"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 16a10 10 0 0 1 20 0l3 3H3zM7 19l-2 8 7 1-2-9m15 0 2 8-7 1 2-9M12 8l4 7 4-7M16 6V2m-4 22 4 4 4-4"/></svg>武將</a>
+      <a href="#city"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2v3Q10 10 4 9l4 4h16l4-4q-6 1-12-4M9 13v3L2 19l3 2h22l3-2-7-3v-3M6 21v7h20v-7M3 28h26m-16 0v-4a3 3 0 0 1 6 0v4M9 16h14"/></svg>主城</a>
+      <a href="#palace"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 27Q3 25 2 13q9 1 14 14Q13 10 6 7l1 7M16 27q13-2 14-14-9 1-14 14 3-17 10-20l-1 7M11 12l5-9 5 9M7 28h18"/></svg>皇宮</a>
+      <button type="button" id="mobile-more" aria-haspopup="dialog" aria-controls="mobile-menu"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 5h8v8H5zM19 5h8v8h-8zM5 19h8v8H5zM19 19h8v8h-8z"/></svg>更多</button>
+    </nav>
+    <dialog id="mobile-menu" aria-label="全部功能"><form method="dialog"><button aria-label="關閉選單">×</button></form></dialog>
     <header class="top">
       <div class="identity">
         <div class="sigil" aria-hidden="true">漢</div>
@@ -155,6 +165,9 @@
       <div class="city-heading"><h2 id="city-heading" tabindex="-1">城池經營</h2></div>
       <div class="shop-tabs city-tabs" role="tablist" aria-label="城池經營"><button id="city-tab-main" type="button" role="tab" aria-selected="true" aria-pressed="true" aria-controls="city-panel-main">主城</button><button id="city-tab-branch" type="button" role="tab" aria-selected="false" aria-pressed="false" aria-controls="city-panel-branch">分城</button><button id="city-tab-nation" type="button" role="tab" aria-selected="false" aria-pressed="false" aria-controls="city-panel-nation">王朝</button></div>
       <div id="city-panel-main" role="tabpanel" aria-labelledby="city-tab-main">
+      <nav class="mobile-quick" aria-label="主城捷徑">
+        <a href="#summon">招募</a><a href="#travel">遊歷</a><a href="#campaign">征戰</a>
+      </nav>
       <section class="city-queue-panel"><div class="city-queue-head"><h3 id="city-queue-status">建設隊列</h3><a href="#shop" class="library-link">商城解鎖隊列 →</a><a href="#research" class="library-link">研究工部擴編 →</a></div><div id="city-queue-grid" class="city-queue-grid"></div></section>
       <section class="town-scene" aria-label="主城全景">
         <div class="town-tools"><strong id="town-status" role="status">點選建築即可管理</strong>
