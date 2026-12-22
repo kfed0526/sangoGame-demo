@@ -131,7 +131,7 @@
 #palace-map button:disabled{opacity:.58;cursor:default}
 #palace-map button:hover:not(:disabled),#palace-map button:focus-visible{color:white;border-color:#fff4ab;box-shadow:0 0 10px #ffda7a}
 .pm-frame{position:relative}
-#pm-viewport{position:relative;overflow:hidden;touch-action:none;user-select:none;cursor:grab;aspect-ratio:16/9;min-height:410px}
+#pm-viewport{position:relative;width:100%;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab;aspect-ratio:16/9;min-height:410px}
 #pm-viewport:active{cursor:grabbing}
 #pm-stage{position:absolute;top:0;left:0;height:100%;aspect-ratio:16/9;transform-origin:0 0;background:url(art/palace-panorama.png) center/100% 100% no-repeat;container-type:inline-size}
 #palace-map .pm-hall,#palace-map .pm-lady{position:absolute;transform:translate(-50%,-50%);white-space:nowrap}
@@ -148,11 +148,33 @@
 #palace-map .pm-act{background:linear-gradient(#883f33,#51201c);font-size:13px}
 .pm-reply{line-height:1.6;color:#efd2a4}
 .pm-roster small{margin-left:auto}
+@media(max-width:1120px){
+ #palace-view[data-section=map] .palace-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:4px;overflow:visible}
+ #palace-view[data-section=map] .palace-tabs button{min-width:0;padding:6px 2px;font-size:13px;white-space:nowrap}
+}
 @media(max-width:760px){
+ #pm-viewport{min-height:0;height:clamp(280px,47svh,410px)}
+ #pm-stage{height:410px}
+ #pm-stage button{touch-action:none}
+ #palace-map .pm-hall[data-hall=court]{margin-left:-10%}
  #pm-person:not([hidden]){inset:auto 5px 5px;width:auto;max-height:90%;display:grid;grid-template-columns:34% 1fr;align-items:center}
  .pm-info{gap:4px;padding:8px}
  #pm-person .pm-close{right:auto;left:4px}
  .pm-tools,.pm-roster{font-size:12px;gap:4px;padding:6px}
+ #palace-map .pm-tools{display:grid;grid-template-columns:minmax(0,1fr) 64px 36px 44px 36px;gap:4px}
+ #pm-wallet{grid-column:1/3}
+ #pm-period{grid-column:3/-1;text-align:right;font-size:11px}
+ #palace-map .pm-tools #pm-light{width:100%;min-width:0;font-size:16px;padding:4px}
+ #palace-map .pm-tools button{min-height:36px;padding:4px}
+ #palace-map #pm-select{font-size:16px;min-width:0;max-width:100%;padding:4px}
+ .pm-roster small{width:100%;text-align:center;font-size:12px}
+}
+@media(max-width:388px){
+ #palace-map .pm-tools{grid-template-columns:30% 25% auto 30%}
+ #palace-map .pm-tools #pm-light{grid-column:1/3}
+ #pm-period{grid-column:3/-1}
+ #palace-map #pm-motion{grid-column:3/-1}
+ #palace-map #pm-reset{grid-column:2/4}
 }
 
 #pm-light{background:#152a27;color:#ffedc3;border:1px solid #bd995b;border-radius:8px;padding:6px;font:inherit}

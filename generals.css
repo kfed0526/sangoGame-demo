@@ -753,7 +753,7 @@ body{background:radial-gradient(ellipse at 50% 0%,#4b3122 0%,#221a14 42%,#15120f
 /* Compact capital dashboard */
 #capital-bar .city-wallet{grid-template-columns:minmax(330px,2.4fr) repeat(3,minmax(0,1fr));margin:8px 0}
 #capital-bar .city-wallet>div{margin:0;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 12px;border-radius:7px;flex-wrap:wrap}
-#capital-bar .city-hero-copy{padding:0;gap:6px}
+#capital-bar .city-hero-copy{padding:0;gap:6px;margin-top:0}
 #capital-bar .city-hero-name{font-size:18px}
 #capital-bar .city-hero-art{display:none}
 #capital-bar .city-wallet strong{font-size:clamp(15px,1.6vw,22px);overflow-wrap:anywhere}

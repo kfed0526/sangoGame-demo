@@ -181,17 +181,32 @@
     const p=points.get(e.pointerId);if(!p)return;
     const dx=e.clientX-p.x,dy=e.clientY-p.y;
     if(!dragging&&Math.hypot(dx,dy)<5)return;
-    dragging=true;view.setPointerCapture(e.pointerId);
+    dragging=true;
+    if(!view.hasPointerCapture(e.pointerId))view.setPointerCapture(e.pointerId);
     const old=points.size===2?distance():0;
     p.x=e.clientX;p.y=e.clientY;
     if(old){
       const [a,b]=points.values(),r=view.getBoundingClientRect();
+      x+=dx/2;y+=dy/2;
       zoom(scale*distance()/old,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top);
     }else{x+=dx;y+=dy;draw();}
   });
   for(const event of ['pointerup','pointercancel','pointerleave'])view.addEventListener(event,e=>points.delete(e.pointerId));
   view.addEventListener('click',e=>{if(dragging&&e.detail){e.stopPropagation();e.preventDefault();}},true);
-  window.addEventListener('resize',()=>{if(view.clientWidth)reset();});
+  // Mobile browser chrome can resize the window during a swipe. Keep the
+  // same map position unless the player explicitly chose the full overview.
+  let lastWidth=0,lastHeight=0;
+  function resizeMap(){
+    const w=view.clientWidth,h=view.clientHeight;
+    if(!w||!h||(lastWidth===w&&lastHeight===h))return;
+    const overview=lastWidth&&scale<1&&Math.abs(stage.offsetWidth*scale-lastWidth)<1;
+    if(lastWidth){x+=(w-lastWidth)/2;y+=(h-lastHeight)/2;}
+    lastWidth=w;lastHeight=h;
+    if(overview)reset();
+    else{scale=Math.max(minimum(),scale);draw();}
+  }
+  if(window.ResizeObserver)new window.ResizeObserver(resizeMap).observe(view);
+  else window.addEventListener('resize',resizeMap);
   const entrances={
     royals:p[9][0],court:[50,37],consorts:p[2][0],garden:p[1][2],treasures:p[15][2],
     children:p[6][2],duties:p[8][2],clan:p[10][2],profiles:p[12][1],beauties:p[4][0]
@@ -273,6 +288,7 @@
       walkers.length=0;roster=key;stage.replaceChildren();picker.replaceChildren(node('option','','選擇人物'));picker.children[0].value='';
       for(const [name,id,left,top] of halls){
         const b=action('pm-hall',name,()=>goToHall(name,id));
+        b.dataset.hall=id;
         b.title=document.getElementById('palace-tab-'+id).textContent;place(b,left,top);
       }
       s.consorts.forEach((c,i)=>{
@@ -302,7 +318,7 @@
       });
       place(lord.b,...lord.pos);
       updatePeriod();
-      if(!initialized){reset();if(scale<1)zoom(1);initialized=true;}
+      if(!initialized){reset();if(scale<1)zoom(1);initialized=true;resizeMap();}
     }else draw();
     choose(selected);startScene();
   }
