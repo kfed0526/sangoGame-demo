@@ -6,6 +6,9 @@
   <meta name="theme-color" content="#19140e">
   <title>帝御天下｜群雄逐鹿</title>
   <link rel="icon" type="image/svg+xml" sizes="any" href="art/favicon.svg">
+  <link rel="apple-touch-icon" href="art/app-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="帝御天下">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="forge.css">
   <link rel="stylesheet" href="generals.css">
@@ -14,6 +17,8 @@
   <link rel="stylesheet" href="login.css">
   <link rel="stylesheet" href="duel.css">
   <link rel="stylesheet" href="mobile.css">
+  <link rel="stylesheet" href="handheld.css">
+  <script defer src="install.js"></script>
   <script defer src="login.js"></script>
   <template id="game-scripts">
   <script defer src="vendor/phaser.min.js"></script>
@@ -25,7 +30,6 @@
   <script defer src="combat.js"></script>
   <script defer src="gear-model.js"></script>
   <script defer src="refinement.js"></script>
-  <script defer src="game.js"></script>
   <script defer src="research-model.js"></script>
   <script defer src="mission-model.js"></script>
   <script defer src="palace-model.js"></script>
@@ -35,6 +39,7 @@
   <script defer src="expedition-model.js"></script>
   <script defer src="travel-model.js"></script>
   <script defer src="generals-model.js"></script>
+  <script defer src="game.js"></script>
   <script defer src="generals.js"></script>
   <script defer src="campaign.js"></script>
   <script defer src="gear.js"></script>
@@ -42,6 +47,7 @@
   <script defer src="mobile.js"></script>
   <script defer src="forge.js"></script>
   <script defer src="city-map.js"></script>
+  <script defer src="town-life.js"></script>
   <script defer src="city.js"></script>
   <script defer src="palace-map.js"></script>
   <script defer src="palace.js"></script>
@@ -49,6 +55,7 @@
   <script defer src="world.js"></script>
   <script defer src="shop.js"></script>
   <script defer src="settings.js"></script>
+  <script defer src="backup.js"></script>
   <script defer src="research.js"></script>
   <script defer src="missions.js"></script>
   <script defer src="travel-scenes.js"></script>
@@ -62,6 +69,7 @@
   <script defer src="duel-scene.js"></script>
   <script defer src="duel.js"></script>
   </template>
+  <link rel="manifest" href="app.webmanifest">
 </head>
 <body>
   <section id="login-screen" aria-labelledby="login-title">
@@ -170,10 +178,12 @@
       </nav>
       <section class="city-queue-panel"><div class="city-queue-head"><h3 id="city-queue-status">建設隊列</h3><a href="#shop" class="library-link">商城解鎖隊列 →</a><a href="#research" class="library-link">研究工部擴編 →</a></div><div id="city-queue-grid" class="city-queue-grid"></div></section>
       <section class="town-scene" aria-label="主城全景">
-        <div class="town-tools"><strong id="town-status" role="status">點選建築即可管理</strong>
+        <div class="town-tools"><strong id="town-status" role="status">點選建築管理</strong>
+          <button id="town-motion" type="button" aria-pressed="true">暫停</button>
           <button id="town-out" aria-label="縮小地圖">−</button><button id="town-fit">全景</button><button id="town-in" aria-label="放大地圖">＋</button>
         </div>
         <div id="town-view" tabindex="0" aria-label="主城街道，可拖曳查看"><div id="town-map">
+          <canvas id="town-life" width="1350" height="759" aria-hidden="true"></canvas>
           <span id="town-lord" aria-hidden="true"><i></i><b>主公</b></span>
         </div></div>
       </section>
@@ -405,6 +415,28 @@
       </div>
       <div id="settings-session" role="tabpanel" aria-labelledby="settings-tab-session">
       <article class="shop-item"><h4 id="session-info">登入資訊</h4><button id="logout" type="button" class="city-primary">切換伺服器</button></article>
+      <section class="hand-panel" aria-labelledby="backup-heading">
+        <h3 id="backup-heading">進度備份</h3>
+        <p>備份目前伺服器的城池、武將、裝備與遊戲進度，不含帳號、密碼或登入紀錄。換裝置或加入主畫面前，請先匯出。</p>
+        <div class="hand-actions">
+          <button type="button" id="backup-export" class="city-primary">匯出存檔</button>
+          <button type="button" id="backup-import" class="city-action">匯入存檔</button>
+          <input type="file" id="backup-file" accept=".json,application/json" hidden>
+          <button type="button" id="backup-undo" class="city-action" hidden>還原上次匯入前的進度</button>
+        </div>
+        <p id="backup-status" role="status"></p>
+        <dialog id="backup-confirm" aria-labelledby="backup-title" class="hand-panel">
+          <h3 id="backup-title">確認匯入進度</h3>
+          <p id="backup-summary"></p>
+          <p>這會覆蓋目前伺服器的進度並重新載入。請先關閉其他遊戲分頁，只匯入自己保存的檔案。</p>
+          <div class="hand-actions"><button type="button" class="city-action" id="backup-cancel">取消</button><button type="button" class="city-primary" id="backup-apply">確認覆蓋</button></div>
+        </dialog>
+      </section>
+      <section class="hand-panel" aria-labelledby="install-heading">
+        <h3 id="install-heading">手機主畫面</h3>
+        <p id="install-help">請用手機瀏覽器開啟試玩網址。</p>
+        <div class="hand-actions"><button id="install-app" type="button" class="city-primary" hidden>安裝帝御天下</button><button id="screen-mode" type="button" class="city-action" hidden>全螢幕</button></div>
+      </section>
       </div>
       <div id="settings-create" role="tabpanel" aria-labelledby="settings-tab-create" hidden>
       <div id="account-create" hidden></div>

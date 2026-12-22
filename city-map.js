@@ -25,6 +25,7 @@
     const y=(view.scrollTop+view.clientHeight/2)/map.offsetHeight;
     zoom=Math.min(2.5,Math.max(1,scale));
     map.style.width=zoom*100+'%';
+    map.dataset.framed=String(zoom>1&&zoom<=1.5);
     view.scrollLeft=x*map.offsetWidth-view.clientWidth/2;
     view.scrollTop=y*map.offsetHeight-view.clientHeight/2;
     $('out').disabled=zoom===1;$('in').disabled=zoom===2.5;
@@ -32,6 +33,20 @@
   $('out').onclick=()=>resize(zoom-.5);
   $('in').onclick=()=>resize(zoom+.5);
   $('fit').onclick=()=>resize(1);
+  // The city is initially hidden on other routes. Wait for a measurable
+  // viewport before centering the first mobile visit on the town square.
+  if(window.ResizeObserver){
+    const observer=new window.ResizeObserver(()=>{
+      if(!view.clientWidth)return;
+      observer.disconnect();
+      if(window.matchMedia('(max-width: 800px)').matches&&zoom===1){
+        resize(Math.max(1,Math.min(1.42,680/view.clientWidth)));
+        $('status').textContent='左右滑動 · 點建築';
+        view.scrollLeft=(map.offsetWidth-view.clientWidth)/2;
+      }
+    });
+    observer.observe(view);
+  }
   $('close').onclick=()=>dialog.close();
   dialog.addEventListener('close',()=>{inside='';});
   window.addEventListener('hashchange',()=>{if(dialog.open)dialog.close();});

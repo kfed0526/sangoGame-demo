@@ -1,0 +1,54 @@
+#town-life{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#town-view{overscroll-behavior-x:contain;scrollbar-color:#b28b4e #141d19;scrollbar-width:thin}
+#town-map{aspect-ratio:16/9;background-size:100% 100%}
+#town-motion{font-size:13px}
+.hand-panel{
+  margin:12px 0;padding:16px;border:1px solid #85633e;border-radius:10px;
+  background:linear-gradient(135deg,#31251a,#201a14);color:#ffdfac;
+}
+.hand-panel h3{margin:0;font:700 19px serif;letter-spacing:.08em}
+.hand-panel p{margin:10px 0;color:#e4cfb2;font-size:14px;line-height:1.7}
+.hand-panel p:empty{display:none}
+.hand-actions{display:flex;flex-wrap:wrap;gap:8px}
+.hand-actions button{flex:1 0 auto;min-height:42px;width:auto}
+#backup-confirm{margin:auto;width:min(92vw,440px);max-height:88dvh}
+#backup-summary{white-space:pre-line;color:#ffdfa7}
+#backup-confirm::backdrop,#town-detail::backdrop{background:#0c0806bd}
+body:has(#town-detail[open]){overflow:hidden}
+@media(max-width:800px){
+  #town-view{max-height:48svh}
+  #city-panel-main .town-tools{gap:4px;padding:6px}
+  #city-panel-main .town-tools button{padding-inline:7px;min-height:38px}
+  #town-status{font-size:12px}
+  #town-map .town-site{font-size:clamp(11px,2.3cqw,15px);padding:5px 8px;border-width:1px;min-height:34px}
+  #town-map .town-site[data-busy=true]{max-width:22%}
+  /* Keep the signs on the street-facing side of the buildings at first zoom. */
+  #town-map[data-framed=true] [data-site=academy]{margin-left:5%}
+  #town-map[data-framed=true] :is([data-site=farm],[data-site=treasury]){margin-left:9%}
+  #town-map[data-framed=true] [data-site=tavern]{margin-left:-7%}
+  #town-map[data-framed=true] [data-site=palace]{margin-left:-13%}
+  #town-map[data-framed=true] [data-site=barracks]{margin-left:-12%;margin-top:3%}
+  #town-map[data-framed=true] [data-site=smith]{margin-left:-7%}
+  #town-detail{
+    position:fixed;inset:auto 0 0;margin:0 auto;width:100%;max-width:640px;
+    max-height:84dvh;border:1px solid #c49c5b;border-radius:20px 20px 0 0;
+    padding:0 0 env(safe-area-inset-bottom);overscroll-behavior:contain;background:#201a13;
+    box-shadow:0 -12px 44px #0005;
+  }
+  #town-detail .town-tools{padding:18px 14px 9px;justify-content:space-between}
+  #town-detail .town-tools:before{content:'';position:absolute;top:7px;left:calc(50% - 20px);width:40px;height:3px;border-radius:3px;background:#baa681}
+  #town-detail .city-building{padding:15px;background:#231b14}
+  #town-detail .city-building-actions button,#town-close{min-height:42px}
+  #town-detail #town-note{padding:8px 15px;margin:0}
+  #town-detail #town-note:empty{display:none}
+  .hand-panel{padding:14px}
+  #backup-undo{flex-basis:100%}
+}
+@media(max-width:800px) and (prefers-reduced-motion:no-preference){
+  #town-detail[open]{animation:town-open .23s ease-out}
+  @keyframes town-open{from{transform:translateY(100%)}}
+}
+@media(max-width:360px){
+  #city-panel-main .town-tools button{min-width:34px;padding-inline:5px}
+  #town-map .town-site{min-height:28px;padding:3px 5px}
+}
