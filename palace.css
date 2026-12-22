@@ -1,0 +1,219 @@
+.city-palace-entry{display:block;text-decoration:none;cursor:pointer}
+.city-palace-entry:focus-visible{outline:3px solid #ffd18a;outline-offset:-4px}
+.city-palace-label{position:absolute;z-index:2;right:16px;bottom:16px;border:1px solid #eac17b;background:linear-gradient(145deg,#794329,#391c14);box-shadow:0 4px 15px #0008;color:#ffe9ae;font-size:16px;font-weight:700;padding:10px 18px;border-radius:6px}
+.city-palace-entry:hover .city-palace-label{background:#a26336;color:#fff3ce}
+.palace-page{--palace-gold:#d2ab6c;--palace-ink:#211711;--palace-muted:#c6ad8a;color:#f7e6cc}
+.palace-hero{position:relative;overflow:hidden;min-height:260px;border:1px solid #9c6e40;border-radius:12px;background:#332119;isolation:isolate;display:flex;align-items:center;margin-bottom:16px;box-shadow:0 8px 24px #120b08a0}
+.palace-hero-scene{position:absolute;inset:0 0 0 28%;background-image:url("art/palace-scene.png");background-position:center;background-size:cover;background-repeat:no-repeat;z-index:-2}
+.palace-hero:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#2a1915 7%,#2a1915f0 23%,#2a191568 55%,transparent 85%),linear-gradient(0deg,#20130f66,transparent 60%)}
+.palace-hero-content{padding:28px clamp(20px,4vw,46px)}
+.palace-return{color:#f4d5a2;font-size:13px;text-decoration:none;display:inline-block;padding:8px 0}
+.palace-hero h2{font-family:serif;font-size:clamp(34px,5vw,58px);letter-spacing:.12em;color:#ffdfaa;margin:12px 0;line-height:1.2;text-shadow:0 3px 9px #1a0e0b}
+.palace-hero p{margin:0;color:#f3d7ae;font-size:14px}
+.palace-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;margin-bottom:18px}
+.palace-tabs button,.palace-filters button{background:#2d2119;border:1px solid #755638;color:#d6c1a3;border-radius:6px;cursor:pointer;font-weight:700;padding:10px 12px}
+.palace-tabs button{font-size:16px;min-height:46px}
+.palace-tabs button[aria-pressed=true],.palace-filters button[aria-pressed=true]{background:linear-gradient(130deg,#79502d,#55321f);border-color:#d6ae6a;color:#ffebc2}
+.palace-section-heading{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:0 0 12px;flex-wrap:wrap}
+.palace-section-heading h3{margin:0;font-size:19px;color:#ead1a3}.palace-section-heading>span{font-size:12px;color:var(--palace-muted)}
+.palace-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.palace-card{min-width:0;border:1px solid #906d46;border-radius:10px;overflow:hidden;background:linear-gradient(145deg,#3c2b22,#251a14);box-shadow:0 6px 14px #09060566}
+.palace-empress{border-color:#e4b96c;box-shadow:0 0 0 1px #ac773844,0 6px 14px #09060566}
+.palace-portrait{position:relative;aspect-ratio:1;background-size:cover;background-position:center;background-repeat:no-repeat;background-color:#49392e;border-bottom:1px solid #aa8050}
+.palace-art-empress{background-image:url("art/palace-empress.png")}.palace-art-jade{background-image:url("art/palace-jade.png")}.palace-art-lotus{background-image:url("art/palace-lotus.png")}.palace-art-prince{background-image:url("art/palace-prince.png")}.palace-art-princess{background-image:url("art/palace-princess.png")}
+.palace-rank{position:absolute;top:10px;left:10px;background:#42271aee;border:1px solid #dfb97d;color:#ffdfa3;padding:5px 10px;border-radius:4px;font-size:12px;font-weight:bold}
+.palace-concubine .palace-rank{background:#46304aeb;border-color:#d1a3d7;color:#f5d7f8}
+.palace-child.prince .palace-rank{background:#24445aeb;border-color:#8db6d7;color:#d0eaff}.palace-child.princess .palace-rank{background:#63384eeb;border-color:#d9a1b9;color:#ffe0e9}
+.palace-card-body{padding:14px}.palace-residence{color:var(--palace-muted);font-size:12px}.palace-card h3{font-size:24px;font-family:serif;color:#ffe2af;margin:5px 0 7px;letter-spacing:.06em}.palace-trait{font-size:13px;color:#e7c18c}.palace-card p{font-size:13px;color:#d2bfa4;line-height:1.55;margin:7px 0 0}
+.palace-filters{display:flex;flex-wrap:wrap;gap:6px}.palace-filters button{padding:6px 11px;font-size:12px}.palace-future{display:flex;gap:8px;flex-direction:column;border:1px dashed #755638;border-radius:7px;padding:14px;margin-top:16px;color:var(--palace-muted);font-size:13px}.palace-future strong{color:#e4c393}.palace-empty{padding:24px;text-align:center;color:var(--palace-muted)}
+@media(max-width:650px){.palace-hero{min-height:210px}.palace-hero-scene{left:0}.palace-hero:after{background:linear-gradient(90deg,#20130ee0, #24150e5c 70%,transparent)}.palace-hero-content{padding:20px}.palace-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.palace-card-body{padding:10px}.palace-card h3{font-size:20px}.palace-card p{font-size:12px}.palace-rank{top:6px;left:6px;padding:4px 7px}.city-palace-label{font-size:14px;bottom:29px;right:10px;padding:8px 12px}}
+.palace-training-status{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px;margin-bottom:12px;border:1px solid #856443;border-radius:7px;background:#302219;color:#ebcba0;font-size:13px}.palace-training-status a{margin-left:auto}.palace-child-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:12px 0}.palace-child-stats>div{display:grid;gap:4px;justify-items:center;background:#281d16;border:1px solid #654c36;border-radius:4px;padding:6px 2px}.palace-child-stats span{font-size:10px;color:#d7bfa3}.palace-child-stats strong{font-size:15px;color:#f5ddad}.palace-quality{display:block;font-size:13px;color:#a7d5ff}.palace-quality.purple{color:#d5a2f0}.palace-quality.gold{color:#f5d584}.palace-quality.orange{color:#ffaa5b}.palace-crit{color:#ffc66b!important;font-weight:bold}.palace-child .speed-select{width:100%;margin-top:8px}.palace-child .city-primary{width:100%;margin-top:8px;white-space:normal}.palace-training-cost{display:block;font-size:11px;color:#c4ad91;margin-top:9px}.palace-timer{display:block;margin-top:10px;font-size:14px;color:#f5ca84;font-variant-numeric:tabular-nums}.palace-role-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:5px}.palace-art-prince-warrior{background-image:url("art/palace-prince-warrior.png"),url("art/palace-prince.png")}.palace-art-prince-strategist{background-image:url("art/palace-prince-strategist.png"),url("art/palace-prince.png")}.palace-art-princess-warrior{background-image:url("art/palace-princess-warrior.png"),url("art/palace-princess.png")}.palace-art-princess-strategist{background-image:url("art/palace-princess-strategist.png"),url("art/palace-princess.png")}.palace-art-princess-court{background-image:url("art/palace-princess-court.png"),url("art/palace-princess.png")}.palace-child.gold{border-color:#e5bd65}.palace-child.orange{border-color:#ff9c4c}.palace-child.purple{border-color:#bc8cde}.palace-child.blue{border-color:#7ca7d4}
+@media(max-width:560px){.palace-child-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.palace-training-status a{margin-left:0}.palace-role-actions{grid-template-columns:1fr}.palace-child .city-primary{font-size:12px;padding:8px 4px}}
+.palace-page[data-section="children"] .palace-hero-scene{background-image:url("art/palace-training-scene.png")}
+.palace-interaction-summary{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 14px;border:1px solid #856443;background:#302219;border-radius:7px;margin:0 0 12px;color:#ebcba0;font-size:12px}
+.palace-affinity{display:grid;gap:6px;margin-top:13px;padding:10px;border:1px solid #89643f;border-radius:6px;background:#2b201c}
+.palace-affinity-title{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;color:#f4c381;flex-wrap:wrap}
+.palace-affinity-title span,.palace-affinity small{font-size:11px;color:#d6bba2}
+.palace-affinity-bar{width:100%;height:10px;accent-color:#d4a060;border-radius:8px}
+.palace-interaction-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}
+.palace-interaction{display:grid;gap:4px;align-content:start;text-align:center}
+.palace-interaction button{padding:8px 4px;min-width:0;font-size:13px;white-space:normal}
+.palace-interaction small{font-size:10px;color:#d6bba2;line-height:1.4}
+.palace-reply{margin:12px 0 0;padding:9px 10px;border-left:2px solid #ddb073;background:#38271f;color:#efcda9}
+.palace-reply small{font-size:10px;color:#bda183}
+.palace-reply p{margin:4px 0 0;font-style:italic}
+@media(max-width:480px){.palace-interaction-grid{grid-template-columns:1fr}.palace-affinity-title{align-items:start;flex-direction:column}.palace-interaction button{font-size:12px}}
+.palace-art-xishi{background-image:url("art/palace-xishi.png")}
+.palace-art-diaochan{background-image:url("art/palace-diaochan.png")}
+.palace-art-caiwenji{background-image:url("art/palace-caiwenji.png")}
+.palace-art-zhenji{background-image:url("art/palace-zhenji.png")}
+.palace-art-chenyuanyuan{background-image:url("art/palace-chenyuanyuan.png")}
+.palace-beauty{display:flex;flex-direction:column;border-color:#ac805a}
+.palace-beauty .palace-card-body{display:flex;flex-direction:column;flex:1;gap:4px}
+.palace-beauty .palace-rank{background:#4a3425ee;border-color:#dcb97c}
+.palace-beauty.recruited .palace-rank{background:#294638eb;border-color:#95b78c;color:#d8efc6}
+.palace-beauty-gate{display:grid;gap:6px;padding:10px;border:1px solid #80603e;border-radius:6px;background:#2b201a;margin-top:auto;color:#eacc9d;font-size:12px}
+.palace-beauty-gate span,.palace-beauty-cost,.palace-fiction{color:#c6ad8a;font-size:12px}
+.palace-beauty-cost{padding:7px 0}
+.palace-beauty .city-primary{width:100%;white-space:normal;min-height:36px}
+.palace-fiction{margin:14px 0}
+.palace-page[data-section="beauties"] .palace-hero-scene{background-image:url("art/palace-beauty-garden.png")}
+.palace-family{display:grid;gap:9px;margin-top:12px;border-top:1px solid #765639;padding-top:12px}
+.palace-family-action{display:grid;gap:6px;padding:10px;background:#2b201a;border:1px solid #80603e;border-radius:6px}
+.palace-family-action strong{font-size:13px;color:#f0cc91}
+.palace-family-action small{font-size:11px;color:#d1bba1;line-height:1.5}
+.palace-family-action button{width:100%;white-space:normal;min-height:34px;padding:7px 4px}
+.palace-family-action .palace-timer{margin:0;color:#f6c984}
+.palace-talent{color:#f3cb89!important;font-weight:bold}
+
+#palace-royal-summary strong{color:#ffe0a2} #palace-royal-summary small{flex-basis:100%;line-height:1.5;color:#d7bfa3} #palace-royal-grid .palace-family-action{margin-top:12px} #palace-royal-grid .palace-empty{grid-column:1/-1}
+@media(max-width:480px){.palace-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.palace-tabs button{padding:8px;min-height:40px;font-size:14px}}
+
+.court-office-card{display:grid;align-content:start;gap:9px;padding:14px;border:1px solid #836044;border-radius:9px;background:linear-gradient(145deg,#36261e,#241a15);min-width:0}
+.court-office-card.gold{border-color:#dbb765}.court-office-card.orange{border-color:#ec9450}.court-office-card.purple{border-color:#b58bdc}.court-office-card.blue{border-color:#75a3cd}
+.court-office-head{display:flex;align-items:center;gap:12px}.court-office-head>div:last-child{min-width:0}.court-office-head h3{font-size:21px;color:#f4d6a3;margin:3px 0}.court-office-head strong{font-size:14px;color:#f8e6c9}
+.court-officer-portrait{width:76px;height:76px;flex:none;border:1px solid #926741;border-radius:7px;background:#1c1511 var(--portrait-url,none) var(--px,50%) var(--py,50%)/var(--portrait-size,cover) no-repeat;display:grid;place-items:center;color:#aa8967;font-size:24px}
+.court-office-card p{margin:0;font-size:13px}.court-office-card small{color:#c9b69b;font-size:12px}.court-office-card select{width:100%;min-width:0}.court-office-card .city-primary{width:100%;white-space:normal}.court-office-card.court-locked{opacity:.65}.court-lock-label{color:#e3c29c}.court-preview{color:#efcc8b!important}
+#palace-court-summary small{flex-basis:100%;line-height:1.5}
+@media(max-width:650px){#palace-court-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.court-office-card{padding:10px}.court-officer-portrait{width:54px;height:54px}.court-office-head{gap:8px}.court-office-head h3{font-size:17px}}
+@media(max-width:420px){#palace-court-grid{grid-template-columns:1fr}.palace-tabs button{font-size:13px}}
+
+.palace-duty-card{display:grid;align-content:start;gap:10px;padding:15px;border:1px solid #866347;border-radius:9px;background:linear-gradient(145deg,#392921,#271b16);min-width:0}
+.palace-duty-card.active{border-color:#e9c075;box-shadow:inset 0 0 18px #d4a2591a}
+.palace-duty-head{display:flex;align-items:center;gap:12px}.palace-duty-head .palace-portrait{width:90px;aspect-ratio:1;border:1px solid #9e7349;border-radius:7px;flex:none}.palace-duty-head h3{font-family:serif;font-size:22px;color:#f9d9a4;margin:5px 0}.palace-duty-card p{margin:0}.palace-duty-card small{color:#d0baa1;font-size:12px;line-height:1.5}.palace-duty-card .city-primary{width:100%;white-space:normal}
+.palace-duty-level{display:flex;align-items:center;gap:4px;color:#70533d;font-size:19px}.palace-duty-level .filled{color:#f7c777}.palace-duty-level strong{color:#dec4a3;font-size:12px;margin-left:auto}
+.palace-duty-gift{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;width:100%;border-top:1px solid #765639;padding-top:10px}.palace-duty-gift div{font-size:12px;color:#dec4a3}.palace-talent-link{width:100%;white-space:normal;margin:0 0 4px}
+.palace-page[data-section="duties"] .palace-hero-scene{background-image:url("art/palace-beauty-garden.png")}
+@media(max-width:760px){.palace-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){#palace-duty-grid{grid-template-columns:1fr}.palace-duty-head .palace-portrait{width:72px}.palace-duty-card{padding:12px}.palace-duty-gift .city-primary{width:100%}}
+.palace-quality-card.blue{border-color:#7ca7d4}.palace-quality-card.purple{border-color:#b58bdc}.palace-quality-card.gold{border-color:#e5bd65}.palace-quality-card.orange{border-color:#ff9c4c}
+.palace-quality-badge{display:inline-block;font-size:11px;padding:3px 8px;font-weight:700;border:1px solid currentColor;border-radius:4px;background:#271e1a;color:#a8d0f9;line-height:1.25}.palace-quality-badge.purple{color:#dbacff}.palace-quality-badge.gold{color:#ffdc82}.palace-quality-badge.orange{color:#ffaf67}.palace-portrait>.palace-quality-badge{position:absolute;right:8px;top:9px;background:#211915ec}
+.palace-ability-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border-bottom:1px solid #694e37;padding:6px 0}.palace-ability-info{display:grid;gap:5px;color:#e8d4b5;font-size:13px}.palace-ability-row .city-primary{width:auto;font-size:12px;padding:7px 9px}.palace-ability-info .palace-affinity-bar{height:7px}
+.palace-page[data-section="profiles"] .palace-hero-scene{background-image:url("art/palace-beauty-garden.png")}
+@media(max-width:760px){.palace-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){#palace-profile-grid{grid-template-columns:1fr}}
+.palace-treasure-draws{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}.palace-treasure-draws button{white-space:normal}
+.palace-treasure-results{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-bottom:14px}.palace-treasure-result{display:grid;text-align:center;justify-items:center;min-width:0;gap:4px;border:1px solid #73553d;border-radius:6px;padding:7px;background:#32231c}.palace-treasure-result strong{color:#f1d5a8;font-size:12px;overflow-wrap:anywhere}.palace-treasure-result small{color:#d6bba0;font-size:10px}.palace-treasure-glyph,.palace-treasure-icon{display:grid;place-items:center;color:#f4d39b;background:radial-gradient(ellipse at top,#76513b,#30211a 70%);border:1px solid #a58051;border-radius:6px;font-family:serif;font-weight:bold}.palace-treasure-glyph{width:32px;height:32px;font-size:20px}.palace-treasure-icon{width:62px;height:62px;flex:none;font-size:35px}.palace-page[data-section="treasures"] .palace-hero-scene{background-image:url("art/palace-beauty-garden.png")}
+@media(max-width:900px){.palace-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:520px){.palace-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.palace-treasure-draws{grid-template-columns:1fr}.palace-treasure-results{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}.palace-treasure-result{padding:4px 2px}.palace-treasure-result strong{font-size:10px}#palace-treasure-grid{grid-template-columns:1fr}}
+.palace-page[data-section="garden"] .palace-hero-scene{background-image:url("art/palace-beauty-garden.png")}
+.palace-garden-layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;margin-bottom:18px}.palace-leisure-panel{min-width:0;border:1px solid #866347;border-radius:8px;padding:16px;background:linear-gradient(145deg,#35261e,#261a14);color:#e6caa5}.palace-leisure-panel h3{color:#f7d59e;font-family:serif;font-size:20px;margin:0 0 12px}.palace-leisure-panel .speed-select{width:100%;margin-bottom:10px}.palace-garden-member{display:flex;gap:12px;align-items:center;margin-bottom:10px}.palace-garden-member .palace-portrait{width:64px;aspect-ratio:1;flex:none;border:1px solid #b18a51;border-radius:6px}.palace-garden-member>div:last-child{display:grid;gap:5px}.palace-garden-member strong{font-size:16px}.palace-garden-member small{color:#d6bda0;font-size:12px}.palace-garden-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.palace-leisure-action,.palace-banquet-card{display:grid;gap:7px;align-content:start;border:1px solid #715137;border-radius:6px;padding:10px;background:#2a1e17}.palace-leisure-action small,.palace-banquet-card small,.palace-event-odds{font-size:12px;color:#ceb499;line-height:1.6}.palace-leisure-action button,.palace-banquet-card button{white-space:normal;width:100%}.palace-banquet-card h4{font-family:serif;font-size:18px;color:#f4d5a2;margin:0}.palace-banquet-card+.palace-banquet-card{margin-top:10px}.palace-event-odds{display:block;margin-top:12px}.palace-facility-art{aspect-ratio:2/1;background-size:cover;background-position:center;border:1px solid #a37c4d;border-radius:5px}.palace-facility-garden{background-image:url("art/palace-beauty-garden.png")}.palace-facility-study{background-image:url("art/palace-training-scene.png")}.palace-facility-vault{background-image:url("art/palace-scene.png")}.palace-facility-card h3{font-size:20px;font-family:serif;color:#f8d8a1;margin:0}.palace-events-panel{margin-top:16px}.palace-event-row{display:grid;grid-template-columns:minmax(120px,1fr) minmax(0,3fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid #705136;font-size:13px}.palace-event-row small{font-size:11px;color:#c6ad8a}.palace-event-row span{color:#d5bea1;line-height:1.6}
+@media(max-width:760px){.palace-garden-layout{grid-template-columns:1fr}.palace-event-row{grid-template-columns:1fr;gap:4px}.palace-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){#palace-facility-grid{grid-template-columns:1fr}.palace-garden-actions{grid-template-columns:1fr}.palace-leisure-panel{padding:12px}}
+.palace-art-wangzhaojun,.palace-art-yangyuhuan,.palace-art-daqiao,.palace-art-xiaoqiao,.palace-art-sunshangxiang,.palace-art-bulianshi,.palace-art-fan,.palace-art-mi{background-image:url("art/palace-selection-atlas.png");background-size:400% 200%}
+.palace-art-wangzhaojun{background-position:0 0}.palace-art-yangyuhuan{background-position:33.3333% 0}.palace-art-daqiao{background-position:66.6667% 0}.palace-art-xiaoqiao{background-position:100% 0}.palace-art-sunshangxiang{background-position:0 100%}.palace-art-bulianshi{background-position:33.3333% 100%}.palace-art-fan{background-position:66.6667% 100%}.palace-art-mi{background-position:100% 100%}
+.palace-selection-panel{margin-bottom:18px}.palace-selection-panel #palace-selection-summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;align-items:center;margin-bottom:14px}.palace-selection-panel #palace-selection-summary span{font-weight:bold}.palace-selection-panel #palace-selection-summary small{font-size:12px;line-height:1.6;color:#d8c0a1;grid-row:2}.palace-selection-panel #palace-selection-summary button{grid-column:2;grid-row:1/3;white-space:normal}.palace-selection-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.palace-selection-card{border:1px solid #8c6a44;border-radius:8px;overflow:hidden;background:#30221a;min-width:0}.palace-selection-card .palace-portrait{aspect-ratio:1}.palace-selection-body{display:grid;gap:6px;padding:10px}.palace-selection-body h4{font-family:serif;font-size:20px;color:#f6d7a2;margin:0}.palace-selection-body small{color:#d2b99d;font-size:12px;line-height:1.4}.palace-selection-body button{width:100%;white-space:normal}.palace-selection-grid>.palace-empty{grid-column:1/-1;margin:0}.palace-selection-card .palace-quality-badge{right:7px;top:7px}#palace-beauty-filters h3{margin-right:auto}
+@media(max-width:590px){.palace-selection-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.palace-selection-panel #palace-selection-summary{grid-template-columns:1fr}.palace-selection-panel #palace-selection-summary button{grid-column:1;grid-row:auto}.palace-selection-body{padding:8px}.palace-selection-body h4{font-size:17px}}
+.palace-clan-tree{margin-top:18px}.palace-clan-root{max-width:220px;margin:0 auto 18px;padding:10px;text-align:center;border:1px solid #bb945a;background:#49321f;color:#ffe0a1;border-radius:7px;font-weight:bold}.palace-clan-branches{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;border-top:1px solid #9c794b;padding-top:14px;margin:0 0 14px}.palace-clan-branch{display:grid;gap:8px;border:1px solid #866347;border-radius:8px;background:#2c2019;padding:10px;min-width:0;position:relative}.palace-clan-branch:before{content:'';position:absolute;top:-15px;left:50%;height:14px;border-left:1px solid #9c794b}.palace-clan-head{display:grid;grid-template-columns:52px minmax(0,1fr);gap:3px 9px;align-items:center}.palace-clan-head .palace-portrait{width:52px;aspect-ratio:1;grid-row:1/3;border:1px solid #a58051;border-radius:5px}.palace-clan-head small,.palace-clan-tree>small,.palace-clan-heir small{color:#c9ad8f;font-size:12px;line-height:1.5}.palace-clan-descendants{margin-left:15px;border-left:1px solid #997347;padding-left:10px;display:grid;gap:8px}.palace-clan-heir{display:flex;align-items:center;gap:8px;background:#3b2b20;padding:7px;border-radius:5px}.palace-clan-heir .palace-portrait{width:42px;aspect-ratio:1;flex:none;border-radius:4px}.palace-clan-heir>div:last-child{display:grid;gap:4px}.palace-clan-heir strong{font-size:13px;color:#f4d39a}.palace-page[data-section="clan"] .palace-hero-scene{background-image:url("art/palace-scene.png")}
+@media(max-width:520px){#palace-clan-grid{grid-template-columns:1fr}.palace-clan-branches{grid-template-columns:1fr}}
+
+.city-nation-title{display:block;width:max-content;margin-top:8px;padding:4px 10px;border:1px solid #95724d;border-radius:4px;color:#eed6a2;background:#2d211b;font-weight:700}
+.nation-hero{display:grid;gap:20px;grid-template-columns:minmax(170px,1fr) minmax(0,2fr);align-items:center;padding:26px;border:1px solid #9a704a;border-radius:10px;background:linear-gradient(90deg,#241a13f5,#302019dc 55%,#2e211ac2),url('art/palace-scene.png') center/cover;color:#f4dfb5}
+.nation-heading small{color:#d5b58a}.nation-heading h3{font-size:34px;margin:5px 0;color:#ffe0a1}.nation-heading p{font-size:13px;margin:0;color:#d4c0a2}
+.nation-stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.nation-stat{display:grid;gap:6px;padding:12px;border:1px solid #8b694a;background:#211813bb;border-radius:6px}.nation-stat small{font-size:11px;color:#d1bda0}.nation-stat strong{font-size:20px;color:#ffe0a1}
+.nation-track{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin:16px 0}.nation-rank{display:grid;gap:6px;text-align:center;padding:12px 4px;border:1px solid #69523b;border-radius:6px;background:#30241b;color:#d6c2a2}.nation-rank.current{border-color:#f0c573;background:#684825;color:#fff0bf}.nation-rank.achieved{color:#a8c59a;border-color:#64795e}.nation-rank.locked{opacity:.65}.nation-rank small{font-size:11px}
+.nation-panel{display:grid;gap:12px;padding:18px;margin-bottom:14px;border:1px solid #876445;border-radius:8px;background:#2d211a;color:#ebd6b8}.nation-panel h3{margin:0;color:#f3ce8f;font-size:20px}.nation-panel p{margin:0;font-size:13px}.nation-panel small{color:#c8b89e;font-size:12px;line-height:1.6}.nation-reward{color:#f7d48d!important}.nation-panel .city-primary{justify-self:start;min-width:155px}
+.nation-requirements{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.nation-check{padding:10px;border:1px solid #77573c;border-radius:5px;background:#211913}.nation-check>div{display:flex;justify-content:space-between;gap:6px;font-size:13px}.nation-check progress{display:block;width:100%;height:8px;margin-top:8px;accent-color:#c3a26d}.nation-check.met strong{color:#a7d19b}.nation-name-row{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.nation-name-row label{min-width:42px}.nation-name-row input{min-width:100px;max-width:180px;width:100%;padding:8px;background:#1e1712;border:1px solid #8b694c;color:#f9e4bd;border-radius:5px}.nation-note{font-size:12px;color:#c6ad8c}
+@media(max-width:650px){.nation-hero{grid-template-columns:1fr;padding:16px;gap:12px}.nation-heading h3{font-size:28px}.nation-stat{padding:9px}.nation-stat strong{font-size:17px}.nation-track{grid-template-columns:repeat(3,minmax(0,1fr))}.nation-panel{padding:12px}}
+@media(max-width:380px){.nation-requirements{grid-template-columns:1fr}.nation-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* 皇宮全景 */
+#palace-view[data-section=map] .palace-hero{min-height:0;margin:0 0 8px}
+#palace-view[data-section=map] .palace-hero-content{display:flex;align-items:center;flex-wrap:wrap;padding:10px 16px;gap:12px}
+#palace-view[data-section=map] .palace-hero-content>*{margin:0}
+#palace-view[data-section=map] .palace-hero-content h2{font-size:22px}
+#palace-view[data-section=map] .palace-tabs{display:flex;overflow:auto;margin-bottom:8px}
+#palace-view[data-section=map] .palace-tabs button{flex:1 0 auto}
+#palace-map{background:#152827;color:#ffe5b7;border:1px solid #b79051;border-radius:12px;overflow:hidden}
+.pm-tools,.pm-roster{display:flex;gap:8px;align-items:center;padding:8px 12px;flex-wrap:wrap;background:linear-gradient(100deg,#112221,#26403b,#112221);font-size:14px}
+#pm-wallet{margin-right:auto;font-variant-numeric:tabular-nums}
+#palace-map button,#pm-select{cursor:pointer;color:#ffedc3;border:1px solid #bd995b;background:#152a27;border-radius:8px;padding:6px 11px;font:inherit;line-height:1.35}
+#palace-map button:disabled{opacity:.58;cursor:default}
+#palace-map button:hover:not(:disabled),#palace-map button:focus-visible{color:white;border-color:#fff4ab;box-shadow:0 0 10px #ffda7a}
+.pm-frame{position:relative}
+#pm-viewport{position:relative;overflow:hidden;touch-action:none;user-select:none;cursor:grab;aspect-ratio:16/9;min-height:410px}
+#pm-viewport:active{cursor:grabbing}
+#pm-stage{position:absolute;top:0;left:0;height:100%;aspect-ratio:16/9;transform-origin:0 0;background:url(art/palace-panorama.png) center/100% 100% no-repeat;container-type:inline-size}
+#palace-map .pm-hall,#palace-map .pm-lady{position:absolute;transform:translate(-50%,-50%);white-space:nowrap}
+#palace-map .pm-hall{font:bold clamp(12px,1.35cqw,19px) Georgia,"Microsoft JhengHei",serif;letter-spacing:.08em;background:linear-gradient(#253e38,#101c1a);border:2px ridge #f7d18c;border-radius:20px;padding:4px 1cqw;box-shadow:0 3px 6px #2a120c99;text-shadow:0 1px 2px black}
+#palace-map .pm-lady{width:7cqw;padding:0;background:none;border:0;box-shadow:none;display:grid;justify-items:center}
+.pm-sprite{display:block;width:100%;aspect-ratio:1;background-repeat:no-repeat;background-size:500% 400%;clip-path:inset(0 1% 1%);filter:drop-shadow(0 3px 2px #34160288)}
+.pm-name{font-size:clamp(10px,1cqw,15px);padding:1px 5px;border-radius:9px;background:#301b17dd}
+.pm-lady[aria-pressed=true] .pm-sprite,.pm-lady:hover .pm-sprite{filter:drop-shadow(0 0 4px gold);transform:scale(1.12)}
+.pm-lady[aria-pressed=true] .pm-name{background:#89342d;outline:1px solid gold}
+#pm-person:not([hidden]){position:absolute;inset:8px 8px 8px auto;width:min(30%,300px);overflow:auto;background:#122825fa;border:1px solid #dab070;border-radius:10px;box-shadow:0 5px 18px #12090299}
+#pm-person .palace-portrait{width:100%;aspect-ratio:1}
+.pm-info{display:grid;gap:7px;padding:12px;text-align:center}
+#palace-map .pm-close{position:absolute;top:5px;right:5px;border-radius:50%;font-size:18px}
+#palace-map .pm-act{background:linear-gradient(#883f33,#51201c);font-size:13px}
+.pm-reply{line-height:1.6;color:#efd2a4}
+.pm-roster small{margin-left:auto}
+@media(max-width:760px){
+ #pm-person:not([hidden]){inset:auto 5px 5px;width:auto;max-height:90%;display:grid;grid-template-columns:34% 1fr;align-items:center}
+ .pm-info{gap:4px;padding:8px}
+ #pm-person .pm-close{right:auto;left:4px}
+ .pm-tools,.pm-roster{font-size:12px;gap:4px;padding:6px}
+}
+
+#pm-light{background:#152a27;color:#ffedc3;border:1px solid #bd995b;border-radius:8px;padding:6px;font:inherit}
+#pm-stage{isolation:isolate}
+#pm-stage::before,#pm-stage::after,.pm-weather{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;content:""}
+#pm-stage::before{background:linear-gradient(to var(--sun-side,right),rgba(var(--sky,235,97,25),.52),rgba(107,43,94,.24));opacity:var(--warm,0);transition:opacity .8s;z-index:1}
+#pm-stage::after{background:
+ radial-gradient(ellipse 14% 10% at 50% 32%,#ffb44980,transparent),
+ radial-gradient(ellipse 8% 7% at 72% 59%,#ffb64b99,transparent),
+ radial-gradient(ellipse 8% 6% at 32% 50%,#ffb64b88,transparent),
+ radial-gradient(ellipse 8% 6% at 75% 38%,#ffb64b80,transparent),
+ radial-gradient(ellipse 7% 7% at 86% 49%,#ffb64b80,transparent),
+ radial-gradient(ellipse 10% 7% at 50% 10%,#ffb64b88,transparent),
+ radial-gradient(ellipse 12% 9% at 50% 81%,#ffad3988,transparent),
+ linear-gradient(#041439b8,#061635a6 65%,#081837c9);
+ opacity:var(--night,0);transition:opacity .8s;z-index:2}
+.pm-weather{z-index:3;opacity:calc(1 - var(--night,0) * .48)}
+#palace-map .pm-lady{transform:translate(-50%,-85%);z-index:4}
+#palace-map .pm-lady:focus-visible,#palace-map .pm-lady:hover{z-index:6}
+.pm-hall{z-index:5}
+.pm-sprite{filter:brightness(calc(1 - var(--night,0) * .25)) drop-shadow(0 3px 2px #34160288)}
+@media(prefers-reduced-motion:reduce){#pm-stage::before,#pm-stage::after{transition:none}}
+#pm-period,.pm-current{color:#ffda8e}
+.pm-schedule{padding:6px 0;border-block:1px solid #bb995659;text-align:left}
+.pm-schedule summary{cursor:pointer;color:#edd2a3;font-size:13px;text-align:center}
+.pm-schedule small{display:block;margin:5px 0;font-size:12px}
+#palace-map .pm-room{position:absolute;transform:translate(-50%,-50%);z-index:4;background:#182340e8;color:#fff0c5;white-space:nowrap;font-size:clamp(10px,1.1cqw,14px);border-radius:15px;padding:4px 6px;box-shadow:0 0 9px #ffc06566}
+#palace-map .pm-room[aria-pressed=true]{background:#7e4430;border-color:#ffdb85;z-index:6}
+
+#palace-map .pm-lady[data-travelling=true]{z-index:6}
+.pm-lady[data-travelling=true] .pm-name{background:#153e3be8;color:#ffedb8}
+.palace-art-lord{background-image:url(art/palace-lord.png)}
+#palace-map .pm-lord{position:absolute;z-index:7;width:5.7cqw;padding:0;border:0;background:none;transform:translate(-50%,-81%);display:grid;justify-items:center}
+.pm-lord .pm-sprite{background-image:url(art/palace-lord-walk.png);background-size:500% 100%;aspect-ratio:3/5;filter:drop-shadow(0 1px 3px #ffdf72)}
+.pm-lord .pm-name{background:#721d16;color:#fff4bf;border:1px solid #ffdf72;white-space:nowrap}
+#palace-map #pm-lord{padding-left:37px;background:#56291c url(art/palace-lord.png) left center/auto 100% no-repeat}
+#pm-journey{color:#ffd783;font-size:13px}
+
+#palace-view[data-section=court] .palace-hero{min-height:0}
+#palace-view[data-section=court] .palace-hero-content{display:flex;gap:14px;flex-wrap:wrap;align-items:center;padding:8px 14px}
+#palace-view[data-section=court] .palace-hero-content>*{margin:0;font-size:16px}
+.throne-scroll{overflow:auto;border:1px solid #bb8a4a;border-radius:10px;background:#29180e}
+#throne-hall{position:relative;min-width:690px;aspect-ratio:16/9;background:url(art/court-hall.png) center/cover;container-type:inline-size}
+#throne-hall .throne-seat{position:absolute;transform:translate(-50%,-100%);width:9.6%;border:none;background:none;padding:0;cursor:pointer;color:#ffedbc;font:inherit}
+.throne-figure{display:block;width:100%;aspect-ratio:2/5;background:url(art/court-officers.png) no-repeat;background-size:500% 200%;filter:drop-shadow(0 3px 4px #200c04ad);opacity:.46}
+.throne-seat:not([data-seat=chancellor]):not([data-seat=strategist]) .throne-figure{width:71%;margin:auto}
+.throne-seat.occupied .throne-figure,.throne-seat:hover .throne-figure,.throne-seat:focus-visible .throne-figure{opacity:1}
+.throne-plaque{position:absolute;bottom:0;left:3%;width:94%;display:grid;gap:2px;padding:4px 0;border:1px solid #bf904c;border-radius:6px;background:linear-gradient(#35241bef,#150d08f5);font-size:clamp(10px,1.14cqw,16px);line-height:1.2;white-space:nowrap}
+.throne-plaque strong{color:#ffcf78}
+.occupied .throne-plaque{background:linear-gradient(#7f311e,#381109)}
+.throne-seat:hover .throne-plaque,.throne-seat:focus-visible .throne-plaque,.court-office-card:focus{outline:2px solid #ffda85;outline-offset:2px}
+.throne-guide{color:#d8be92;font-size:13px;text-align:center;margin:8px 0 14px}
+.throne-plaque small{color:#ffdc82;font-weight:bold}
+#council{width:min(460px,94vw);max-height:88dvh;overflow:auto;padding:20px;background:linear-gradient(145deg,#302419,#171c1b);border:1px solid #c69d5f;border-radius:12px;color:#ffefcf;box-shadow:0 18px 80px #000b}
+#council::backdrop{background:#090704b8}
+.council-head,.council-actions{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.council-head h2{font:700 25px KaiTi,serif;letter-spacing:.15em;margin:0;color:#ffdf95}
+#council-speaker{color:#dac298;font-size:14px}
+#council-list{padding:0;list-style:none;counter-reset:tip}
+#council-list li{padding:12px 14px;border-left:3px solid #b79051;background:#ffffff08;margin-bottom:10px;line-height:1.5}
+#council-list li:first-child{border-color:#e27546}
+#council-list strong:before{counter-increment:tip;content:counter(tip,decimal-leading-zero) "　";color:#e4b670}
+#council-list p{font-size:14px;color:#d7cbb8;margin:6px 0}
+#council .city-primary,#council .city-action{width:auto}

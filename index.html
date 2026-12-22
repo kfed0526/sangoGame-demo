@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#19140e">
+  <title>帝御天下｜群雄逐鹿</title>
+  <link rel="icon" type="image/svg+xml" sizes="any" href="art/favicon.svg">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="forge.css">
+  <link rel="stylesheet" href="generals.css">
+  <link rel="stylesheet" href="travel-scenes.css">
+  <link rel="stylesheet" href="palace.css">
+  <link rel="stylesheet" href="login.css">
+  <link rel="stylesheet" href="duel.css">
+  <script defer src="login.js"></script>
+  <template id="game-scripts">
+  <script defer src="vendor/phaser.min.js"></script>
+  <script defer src="campaign-model.js"></script>
+  <script defer src="city-model.js"></script>
+  <script defer src="troops-model.js"></script>
+  <script defer src="world-model.js"></script>
+  <script defer src="bonds-model.js"></script>
+  <script defer src="combat.js"></script>
+  <script defer src="gear-model.js"></script>
+  <script defer src="refinement.js"></script>
+  <script defer src="game.js"></script>
+  <script defer src="research-model.js"></script>
+  <script defer src="mission-model.js"></script>
+  <script defer src="palace-model.js"></script>
+  <script defer src="court-model.js"></script>
+  <script defer src="nation-model.js"></script>
+  <script defer src="nobility-model.js"></script>
+  <script defer src="expedition-model.js"></script>
+  <script defer src="travel-model.js"></script>
+  <script defer src="generals-model.js"></script>
+  <script defer src="generals.js"></script>
+  <script defer src="campaign.js"></script>
+  <script defer src="gear.js"></script>
+  <script defer src="navigation.js"></script>
+  <script defer src="forge.js"></script>
+  <script defer src="city-map.js"></script>
+  <script defer src="city.js"></script>
+  <script defer src="palace-map.js"></script>
+  <script defer src="palace.js"></script>
+  <script defer src="troops.js"></script>
+  <script defer src="world.js"></script>
+  <script defer src="shop.js"></script>
+  <script defer src="settings.js"></script>
+  <script defer src="research.js"></script>
+  <script defer src="missions.js"></script>
+  <script defer src="travel-scenes.js"></script>
+  <script defer src="travel.js"></script>
+  <script defer src="vendor/three.min.js"></script>
+  <script defer src="vendor/horse-gltf.js"></script>
+  <script defer src="duel-model.js"></script>
+  <script defer src="duel-motion.js"></script>
+  <script defer src="duel-horse.js"></script>
+  <script defer src="duel-riders.js"></script>
+  <script defer src="duel-scene.js"></script>
+  <script defer src="duel.js"></script>
+  </template>
+</head>
+<body>
+  <section id="login-screen" aria-labelledby="login-title">
+    <form id="login-form">
+      <h1 id="login-title">帝御天下</h1>
+      <div class="login-motto">群雄逐鹿</div>
+      <label for="login-server">伺服器</label>
+      <select id="login-server">
+        <option value="S1">S1　群雄逐鹿</option>
+        <option value="S2">S2　赤壁烽火</option>
+        <option value="S3">S3　天下歸心</option>
+      </select>
+      <p id="login-note" role="status">公開試玩 · 各服進度保存在此瀏覽器</p>
+      <button id="login-submit" type="submit">進入遊戲</button>
+      <small>無需帳號，請勿清除瀏覽器資料</small>
+    </form>
+  </section>
+  <main class="shell" id="game-shell" hidden inert>
+    <div id="capital-bar">
+      <div class="city-wallet" aria-label="城池資源">
+        <div class="city-hero"><div class="city-hero-copy"><div id="city-capital-name" class="city-hero-name">新野主城</div><span id="city-hall-level" class="city-hero-level"></span><span id="city-nation-title" class="city-nation-title"></span></div><a href="#palace" class="city-hero-art city-palace-entry" aria-label="點選主城入宮"><div id="city-capital-art" class="city-atlas city-art-overview" aria-hidden="true"></div><span class="city-palace-label"><span aria-hidden="true">♛</span> 入宮　→</span></a></div>
+        <div><span>糧草</span><strong id="city-grain">0</strong></div>
+        <div><span>銀兩</span><strong id="city-silver">0</strong></div>
+        <div><span>待收兵書</span><strong id="city-pending-manuals">0</strong></div>
+      </div>
+      <section class="city-production" aria-labelledby="city-production-heading"><div><h3 id="city-production-heading">城池產出 <small>最多累積 8 小時</small></h3><p id="city-pending"></p></div><div class="city-production-controls"><button type="button" id="city-collect" class="city-primary">收取資源</button><button type="button" id="city-accelerate" class="city-action">使用產量加速符 <span id="city-accelerator-count">0</span></button><a href="#shop" class="library-link">前往商城</a></div></section>
+      <output id="capital-feedback" hidden></output>
+    </div>
+    <header class="top">
+      <div class="identity">
+        <div class="sigil" aria-hidden="true">漢</div>
+        <div><p class="eyebrow" id="active-server">群雄逐鹿</p><h1>帝御天下</h1></div>
+      </div>
+      <nav class="view-nav" aria-label="遊戲區域">
+        <a id="world-link" href="#world">天下征戰</a>
+        <a id="city-link" href="#city">城池經營</a>
+        <a id="palace-link" href="#palace">皇宮</a>
+        <a id="travel-link" href="#travel">武將遊歷</a>
+        <a id="research-link" href="#research">科技研究</a>
+        <a id="missions-link" href="#missions">任務 <span id="mission-badge" hidden></span></a>
+        <a id="summon-link" href="#summon">招募</a>
+        <a id="generals-link" href="#generals">武將管理</a>
+        <a id="troops-link" href="#troops">部隊編成</a>
+        <a id="campaign-link" href="#campaign">主線征戰</a>
+        <button type="button" id="duel-open" aria-haspopup="dialog">武將單挑</button>
+        <a id="battle-link" href="#battle" aria-current="page">戰場</a>
+        <a id="settings-link" href="#settings">設定</a>
+        <a id="shop-link" href="#shop">商城 <span id="vip-badge">VIP 0</span> ◆ <span id="diamond-balance">1000</span></a>
+        <a id="forge-link" href="#forge">精鍊工坊</a>
+      </nav>
+      <div class="toolbar">
+        <button id="sound" class="quiet" type="button" aria-pressed="true">音效開啟</button>
+        <button id="restart" class="quiet" type="button" disabled>重新挑戰</button>
+      </div>
+    </header>
+
+    <section id="world-view" class="recruit world-page" aria-labelledby="world-heading" hidden>
+      <div class="city-heading"><div><h2 id="world-heading" tabindex="-1">天下征戰</h2><p>沿道路攻占相鄰據點。關、寨、港、渡可派兵防守，僅城池可遷都。</p></div><div class="world-heading-status"><strong id="world-progress"></strong><span id="world-capital"></span></div></div>
+      <div class="world-wallet"><div><span>糧草</span><strong id="world-grain"></strong></div><div><span>銀兩</span><strong id="world-silver"></strong></div><div><span>領地待收資源</span><strong id="world-pending"></strong></div><button id="world-collect" type="button" class="city-primary">收取領地收益</button></div>
+      <section class="war-board" aria-label="天下局勢">
+        <div class="war-heading"><strong>天下局勢</strong><span id="war-clock"></span></div>
+        <div id="war-forces"></div>
+        <details><summary id="war-summary"></summary>
+          <p>每 5 分鐘各軍徵兵備糧，擇一方攻打鄰近據點。交戰據點在下一回合前守軍基礎生命降低 15%。我軍領地僅受邊境反攻。</p>
+          <div id="war-reports"></div>
+        </details>
+      </section>
+      <div id="world-alert" class="world-alert" role="status"></div><div class="world-layout">
+        <section class="world-map-panel" aria-label="三國據點策略地圖">
+          <div class="world-legend"><span class="world-key capital">主城</span><span class="world-key controlled">我軍</span><span class="world-key wei">魏</span><span class="world-key shu">蜀</span><span class="world-key wu">吳</span><span class="world-key yuan">袁</span><span class="world-key adjacent">可攻打</span></div>
+          <div class="world-map-toolbar"><label>定位據點 <select id="world-city-picker"></select></label><label>據點種類 <select id="world-kind-filter"><option value="all">全部種類</option><option value="city">城池</option><option value="pass">關隘</option><option value="fort">城寨</option><option value="port">港口</option><option value="ferry">渡口</option></select></label><label>等級 <select id="world-tier-filter"><option value="all">全部等級</option><option value="1">Lv.1</option><option value="2">Lv.2</option><option value="3">Lv.3</option><option value="4">Lv.4</option><option value="5">Lv.5</option><option value="6">Lv.6</option></select></label></div><div class="world-scroll" id="world-scroll"><div class="world-map" id="world-map"></div></div>
+        </section>
+        <section class="world-detail" id="world-detail" aria-label="選取城池"></section>
+      </div>
+      <p id="world-notice" class="city-notice" role="status" aria-live="polite"></p>
+    </section>
+    <section id="troops-view" class="recruit troops-page" aria-labelledby="troops-heading" hidden>
+      <div class="city-heading"><div><h2 id="troops-heading" tabindex="-1">部隊編成</h2><p>徵募士兵、配置武將兵種。戰損會即時扣除，治療不會恢復已損失的士兵。</p></div><strong id="troops-total"></strong></div>
+      <div class="troops-wallet"><span>糧草 <strong id="troops-grain">0</strong></span><span>銀兩 <strong id="troops-silver">0</strong></span><span>兵營 <strong id="troops-barracks">Lv.1</strong></span><a href="#city" class="library-link">城池經營 →</a></div>
+      <div class="shop-tabs troops-tabs" role="tablist" aria-label="部隊編成功能">
+        <button id="troops-tab-recruit" type="button" role="tab" aria-controls="troops-panel-recruit" aria-selected="true" aria-pressed="true">徵兵</button>
+        <button id="troops-tab-training" type="button" role="tab" aria-controls="troops-panel-training" aria-selected="false" aria-pressed="false">兵種進階</button>
+        <button id="troops-tab-special" type="button" role="tab" aria-controls="troops-panel-special" aria-selected="false" aria-pressed="false">特殊兵種</button>
+        <button id="troops-tab-assign" type="button" role="tab" aria-controls="troops-panel-assign" aria-selected="false" aria-pressed="false">武將帶兵</button>
+      </div>
+      <section id="troops-panel-recruit" class="troops-recruit" role="tabpanel" aria-labelledby="troops-tab-recruit"><p class="troop-progression-caption">徵募 T1 士兵後，可到兵種進階頁籤提升階級。</p><div id="troops-reserve" class="troops-reserve"></div></section>
+      <section id="troops-panel-training" class="troops-recruit" role="tabpanel" aria-labelledby="troops-tab-training" hidden><p class="troop-progression-caption">預備兵一比一升階，兵營 Lv.3 開放 T2、Lv.6 開放 T3；占領名城開放對應 TS。已帶兵或已駐軍的士兵須先撤回兵庫。</p><div id="troops-training" class="troops-reserve troop-training-grid"></div></section>
+      <section id="troops-panel-special" class="troops-recruit" role="tabpanel" aria-labelledby="troops-tab-special" hidden><p class="troop-progression-caption">占領指定城池後，可直接招募 TS 特殊兵種，或將同系 T3 精銳兵進階成 TS。</p><div id="troops-special" class="troops-reserve"></div></section>
+      <section id="troops-panel-assign" class="troops-assign" role="tabpanel" aria-labelledby="troops-tab-assign" hidden><div class="city-heading"><div><h3 id="troops-assign-heading">武將帶兵</h3><p id="troops-lock-status"></p></div><button id="troops-abandon" type="button" class="quiet" hidden>放棄目前戰鬥</button><a href="#generals" class="library-link">出戰陣容 →</a></div><label class="general-picker-filter">武將品質 <select id="troops-quality-filter"><option value="all">全部品質</option><option value="orange">橘色</option><option value="gold">金色</option><option value="purple">紫色</option><option value="blue">藍色</option></select></label><div id="troops-squads" class="troops-squads"></div></section>
+      <p id="troops-notice" class="city-notice" role="status" aria-live="polite"></p>
+    </section>
+    <section id="city-view" class="recruit city-page" aria-labelledby="city-heading" hidden>
+      <div class="city-heading"><h2 id="city-heading" tabindex="-1">城池經營</h2></div>
+      <div class="shop-tabs city-tabs" role="tablist" aria-label="城池經營"><button id="city-tab-main" type="button" role="tab" aria-selected="true" aria-pressed="true" aria-controls="city-panel-main">主城</button><button id="city-tab-branch" type="button" role="tab" aria-selected="false" aria-pressed="false" aria-controls="city-panel-branch">分城</button><button id="city-tab-nation" type="button" role="tab" aria-selected="false" aria-pressed="false" aria-controls="city-panel-nation">王朝</button></div>
+      <div id="city-panel-main" role="tabpanel" aria-labelledby="city-tab-main">
+      <section class="city-queue-panel"><div class="city-queue-head"><h3 id="city-queue-status">建設隊列</h3><a href="#shop" class="library-link">商城解鎖隊列 →</a><a href="#research" class="library-link">研究工部擴編 →</a></div><div id="city-queue-grid" class="city-queue-grid"></div></section>
+      <section class="town-scene" aria-label="主城全景">
+        <div class="town-tools"><strong id="town-status" role="status">點選建築即可管理</strong>
+          <button id="town-out" aria-label="縮小地圖">−</button><button id="town-fit">全景</button><button id="town-in" aria-label="放大地圖">＋</button>
+        </div>
+        <div id="town-view" tabindex="0" aria-label="主城街道，可拖曳查看"><div id="town-map">
+          <span id="town-lord" aria-hidden="true"><i></i><b>主公</b></span>
+        </div></div>
+      </section>
+      <dialog id="town-detail" aria-label="建築管理">
+        <div class="town-tools"><strong id="town-wallet"></strong><button id="town-close">返回主城</button></div>
+        <div id="town-card"></div><p id="town-note" role="status"></p>
+      </dialog>
+      <div id="city-buildings" class="city-buildings" hidden></div>
+      <details class="capital-guide">
+        <summary>領地收益與駐軍 <small>查看收益、任命總管、調兵支援分城</small></summary>
+        <div class="capital-help">
+          <div><strong>想多收資源？</strong><p>升級屯田、商坊或書院，或任命一位未上陣的武將為主城總管，讓本城領地產量增加 25%。</p>
+            <button type="button" id="city-go-branch" class="city-action">前往分城收取全部領地收益 →</button></div>
+          <div><strong>什麼時候要駐軍？</strong><p>主城不會遭到反攻。分城需要支援時，可從兵庫增派士兵到主城，再選擇目的地調兵。只有主城時可先略過。</p><a href="#world" class="library-link">查看天下戰況 →</a></div>
+        </div>
+        <p>領地收益與上方的城池產出分開收取。領地建設有自己的施工隊列，不占用上方的建設隊列。</p>
+        <div id="city-capital-management" class="city-territory-management"></div>
+      </details>
+      <a href="#travel" id="city-immortals-link" class="library-link">主城仙人 →</a>
+      </div>
+      <div id="city-panel-branch" role="tabpanel" aria-labelledby="city-tab-branch" hidden>
+        <div class="city-production"><div><h3>分城領地收益</h3><p id="city-branch-pending"></p></div><div class="city-production-controls"><button id="city-branch-collect" class="city-primary" type="button">收取全部領地收益</button><a href="#world" class="library-link">前往天下征戰 →</a></div></div>
+        <div class="city-branch-toolbar"><label>選擇分城 <select id="city-branch-picker"></select></label><strong id="city-branch-count"></strong></div>
+        <div id="city-branch-management" class="city-territory-management"></div>
+      </div>
+      <section id="city-panel-nation" role="tabpanel" aria-labelledby="city-tab-nation" hidden><div id="nation-content"></div></section><p id="city-notice" class="city-notice" role="status" aria-live="polite"></p>
+    </section>
+    <section id="travel-view" class="recruit travel-page" aria-labelledby="travel-heading" hidden>
+      <div class="city-heading"><div><h2 id="travel-heading" tabindex="-1">武將遊歷</h2><p>派遣閒置武將訪尋名山大川，尋得物資與仙緣。</p></div><strong id="travel-capital"></strong></div>
+      <div id="travel-wallet" class="city-production"></div>
+      <div class="shop-tabs travel-tabs"><button id="travel-tab-roam" type="button" aria-pressed="true">遊歷</button><button id="travel-tab-immortals" type="button" aria-pressed="false">主城仙人</button></div>
+      <section id="travel-roam" aria-label="遊歷"><div class="travel-dispatch"><label>派遣武將 <select id="travel-hero"></select></label><span id="travel-dispatch-status"></span></div><div id="travel-job"></div><div id="travel-regions" class="travel-regions"></div><section class="travel-history-panel"><h3>遊歷紀錄</h3><div id="travel-history"></div></section></section>
+      <section id="travel-immortals" aria-label="主城仙人" hidden><div id="travel-immortal-grid" class="travel-regions"></div></section>
+      <p id="travel-notice" class="city-notice" role="status" aria-live="polite"></p>
+      <dialog id="travel-preview" aria-labelledby="travel-preview-name">
+        <div class="travel-landscape"><img id="travel-preview-image" alt=""><canvas id="travel-preview-fx" aria-hidden="true"></canvas></div>
+        <form method="dialog"><strong id="travel-preview-name"></strong><button type="submit" aria-label="關閉立繪">×</button></form>
+      </dialog>
+      <dialog id="travel-story" aria-labelledby="travel-story-title">
+        <div class="travel-stage">
+          <img id="travel-story-land" alt="">
+          <canvas id="travel-story-fx" aria-hidden="true"></canvas>
+          <img id="travel-story-portrait" alt="">
+        </div>
+        <button type="button" id="travel-story-close" aria-label="關閉劇情">×</button>
+        <div class="travel-script">
+          <small id="travel-story-place"></small>
+          <h3 id="travel-story-title"></h3>
+          <div aria-live="polite" aria-atomic="true">
+            <strong id="travel-speaker"></strong>
+            <p id="travel-lines"></p>
+          </div>
+          <button type="button" class="city-primary" id="travel-next"></button>
+        </div>
+      </dialog>
+    </section>
+    <section id="summon-view" class="recruit" aria-labelledby="summon-heading" hidden>
+      <div class="merged-heading"><h2 id="summon-heading" tabindex="-1">招募</h2></div>
+      <div class="gear-tabs summon-tabs" role="tablist" aria-label="招募卡池">
+        <button type="button" id="summon-tab-generals" role="tab" aria-selected="true" aria-controls="summon-generals-tabpanel" tabindex="0">武將招募</button>
+        <button type="button" id="gear-tab-summon" role="tab" aria-selected="false" aria-controls="gear-summon-tabpanel" tabindex="-1">武器招募</button>
+        <button type="button" id="summon-tab-treasures" role="tab" aria-selected="false" aria-controls="summon-treasures-tabpanel" tabindex="-1">寶物招募</button>
+      </div>
+      <div id="summon-generals-tabpanel" role="tabpanel" aria-labelledby="summon-tab-generals">
+      <div class="recruit-hero">
+        <div class="recruit-copy">
+          <span class="recruit-kicker">群雄逐鹿 · 常駐招募</span>
+          <h3 id="summon-pool-heading">聚天下英傑</h3>
+          <p>號召亂世名將，建立屬於你的三國陣容。</p>
+          <div class="summon-wallet"><span>招募令</span><strong id="summon-tickets">20</strong><button id="summon-refill" class="quiet" type="button">領取測試補給 +10</button></div>
+          <div class="summon-actions">
+            <button id="summon-one" type="button" class="summon-button"><strong>招募 1 次</strong><small>消耗 1 枚招募令</small></button>
+            <button id="summon-ten" type="button" class="summon-button featured"><strong>招募 10 次</strong><small>消耗 10 枚 · 至少一張紫色以上</small></button>
+          </div>
+          <p id="summon-odds" class="summon-odds">藍色 60%　·　紫色 30%　·　金色 9%　·　橘色 1%</p>
+        </div>
+        <div class="recruit-showcase" aria-label="本期橘色武將">
+          <div class="showcase-portrait rarity-orange" style="--portrait-url:url(art/general-lu-bu.png);--portrait-size:100% 100%;--px:0%;--py:0%"><div><span>橘色 · 群</span><strong>飛將無雙</strong></div></div>
+          <div class="showcase-portrait zhuge rarity-orange" style="--px:100%;--py:100%"><div><span>橘色 · 蜀</span><strong>諸葛亮</strong></div></div>
+        </div>
+      </div>
+      <div class="recruit-bottom">
+        <div><h3>招募紀錄</h3><p id="summon-summary" role="status">尚未招募武將。</p></div>
+        <div class="summon-links"><a class="library-link" href="#generals">查看完整武將圖鑑 →</a></div>
+      </div>
+      <div id="summon-results" class="summon-result-grid" aria-label="最近招募結果"></div>
+      <p id="summon-storage" class="summon-odds" hidden>瀏覽器無法儲存進度，重新整理將重置招募紀錄。</p>
+      </div>
+      <div id="gear-summon-tabpanel" role="tabpanel" aria-labelledby="gear-tab-summon" hidden>
+      <section class="gear-panel gear-summon-panel" aria-labelledby="gear-summon-heading">
+        <div class="gear-summon-header">
+          <div><h3 id="gear-summon-heading">武器與裝備招募</h3><p>招募裝備、套裝與武將專武，十抽至少一件紫色以上。</p></div>
+          <div class="gear-summon-wallet"><span>裝備招募令</span><strong id="gear-tickets">20</strong><button type="button" class="quiet" id="gear-refill">測試補給 +10</button></div>
+        </div>
+        <div class="gear-summon-actions">
+          <button type="button" class="summon-button" id="gear-summon-one"><strong>裝備 1 抽</strong><small>消耗 1 枚招募令</small></button>
+          <button type="button" class="summon-button featured" id="gear-summon-ten"><strong>裝備 10 抽</strong><small>消耗 10 枚招募令 · 紫色以上保底</small></button>
+        </div>
+        <p id="gear-odds" class="gear-hint">藍色 60% · 紫色 30% · 一般金色 7% · 金色專武 2% · 橘色專武 1%</p>
+        <p class="gear-hint">初始 20 枚，首次通關 +2、重複通關 +1（有裝備掉落的關卡）；首領試煉勝利 +1。</p>
+        <p id="gear-summon-summary" class="gear-summon-summary" role="status">尚未招募裝備。</p>
+        <div id="gear-summon-results" class="gear-summon-grid" aria-label="裝備抽卡結果"></div>
+        <details class="gear-exclusive-pool"><summary>查看專武卡池（19 把）</summary><div id="gear-exclusive-list" class="gear-exclusive-list"></div></details>
+      </section>
+      </div>
+      <div id="summon-treasures-tabpanel" role="tabpanel" aria-labelledby="summon-tab-treasures" hidden>
+        <section class="gear-panel gear-summon-panel treasure-summon-panel" aria-labelledby="treasure-summon-heading">
+          <div class="gear-summon-header"><div><h3 id="treasure-summon-heading">尋訪天下寶物</h3><p>取得可獨立穿戴的寶物；十抽至少一件紫色以上。主線首次通關取得 2 枚尋寶令，重複通關取得 1 枚。</p></div><div class="gear-summon-wallet"><span>尋寶令</span><strong id="treasure-tickets">10</strong><button type="button" class="quiet" id="treasure-refill">測試補給 +10</button></div></div>
+          <div class="gear-summon-actions"><button type="button" class="summon-button" id="treasure-summon-one"><strong>寶物 1 抽</strong><small>消耗 1 枚尋寶令</small></button><button type="button" class="summon-button featured" id="treasure-summon-ten"><strong>寶物 10 抽</strong><small>消耗 10 枚 · 紫色以上保底</small></button></div>
+          <p id="treasure-odds" class="gear-hint"></p><p id="treasure-summon-summary" class="gear-summon-summary" role="status">尚未尋得寶物。</p>
+          <div id="treasure-summon-results" class="gear-summon-grid" aria-label="寶物抽取結果"></div><div id="treasure-catalog" class="treasure-catalog"></div>
+        </section>
+      </div>
+    </section>
+    <section id="generals-view" class="recruit" aria-labelledby="generals-heading" hidden>
+      <div class="merged-heading"><h2 id="generals-heading" tabindex="-1">武將管理</h2><a class="library-link" href="#summon">前往招募 →</a></div>
+      <div class="gear-tabs general-management-tabs" role="tablist" aria-label="武將管理">
+        <button type="button" id="generals-tab-collection" role="tab" aria-selected="true" aria-controls="generals-collection-tabpanel" tabindex="0">武將圖鑑與養成</button>
+        <button type="button" id="gear-tab-equip" role="tab" aria-selected="false" aria-controls="gear-equip-tabpanel" tabindex="-1">武將穿戴</button>
+        <button type="button" id="gear-tab-bag" role="tab" aria-selected="false" aria-controls="gear-bag-tabpanel" tabindex="-1">裝備背包</button>
+        <button type="button" id="gear-tab-upgrade" role="tab" aria-selected="false" aria-controls="gear-upgrade-tabpanel" tabindex="-1">裝備強化</button>
+      </div>
+      <div id="generals-collection-tabpanel" role="tabpanel" aria-labelledby="generals-tab-collection">
+      <div class="collection-heading"><div><h3>三國名將</h3><p id="collection-count"></p><p>初始等級上限 Lv.20，兩次突破可到 Lv.60；最高 5 星、特技 Lv.10。重複武將轉為碎片，武魂覺醒為養成加成；金色、橘色武將專武需從裝備招募取得並穿戴。</p></div></div>
+      <section class="formation-panel" aria-labelledby="formation-title">
+        <div class="formation-header">
+          <div><h3 id="formation-title">出戰陣容 <span id="formation-count"></span></h3><p>配置最多三位武將共同出戰，前陣倒下由下一位接替。全空時試用趙雲。</p></div>
+          <div class="training-wallet"><span>兵書</span><strong id="training-manuals">100</strong><small>每抽 +5 · 試煉勝利 +20</small></div>
+        </div>
+        <p id="formation-power" class="formation-power"></p><label class="general-picker-filter">武將品質 <select id="formation-quality-filter"><option value="all">全部品質</option><option value="orange">橘色</option><option value="gold">金色</option><option value="purple">紫色</option><option value="blue">藍色</option></select></label><div class="formation-grid" id="formation-grid"></div>
+        <section class="formation-bonds" aria-labelledby="formation-bond-heading">
+          <div class="formation-bond-heading"><h3 id="formation-bond-heading">陣容羈絆</h3><strong id="formation-bond-count"></strong></div>
+          <div id="formation-bond-list" class="formation-bond-list"></div>
+          <p class="gear-hint">羈絆按出戰陣容啟用；重疊效果可同時生效。開戰時固定本場加成，武將倒下或進入下一波不會取消。</p>
+        </section>
+
+        <p id="training-status" class="training-status" role="status" aria-live="polite"></p>
+        <a class="library-link" href="#battle">前往試煉 →</a>
+      </section>
+      <div class="collection-filters" aria-label="篩選武將">
+        <button type="button" data-filter="all" aria-pressed="true">全部</button>
+        <button type="button" data-filter="orange" aria-pressed="false">橘色</button>
+        <button type="button" data-filter="gold" aria-pressed="false">金色</button>
+        <button type="button" data-filter="purple" aria-pressed="false">紫色</button>
+        <button type="button" data-filter="blue" aria-pressed="false">藍色</button>
+        <label><input type="checkbox" id="owned-only"> 只看已持有</label>
+      </div>
+      <p class="general-merit-guide">軍功：主線首通 +30、重複通關 +10、副本 +20、攻城 +60～110、試煉 +5。已持有且實際參戰的武將才可獲得；軍功累積不扣除。</p><div id="collection-grid" class="general-grid"></div>
+      <p id="collection-empty" hidden>沒有符合條件的武將。</p>
+      </div>
+<div id="gear-management-toolbar" class="gear-panel gear-management-toolbar" hidden><div class="general-picker-controls"><label class="general-picker-filter">品質 <select id="gear-owner-quality"><option value="all">全部品質</option><option value="orange">橘色</option><option value="gold">金色</option><option value="purple">紫色</option><option value="blue">藍色</option></select></label><label for="gear-owner" class="gear-select-label">武將 <select id="gear-owner"></select></label></div><span id="gear-current-owner"></span><p id="gear-notice" class="gear-notice" role="status"></p></div>
+      <div class="gear-page" id="gear-equip-tabpanel" role="tabpanel" aria-labelledby="gear-tab-equip" hidden>
+      <div class="gear-page-heading"><p>每位武將可獨立穿戴六個部位（含寶物），裝備能力與精鍊會在下一場戰鬥生效。</p><a href="#forge" class="library-link">舊戰刀工坊 →</a></div>
+      <div class="gear-owner-layout">
+        <section class="gear-panel" aria-labelledby="gear-owner-heading">
+          <div class="gear-panel-heading"><h3 id="gear-owner-heading">武將穿戴</h3></div>
+          <div id="gear-hero" class="gear-hero"></div>
+          <div id="gear-slots" class="gear-slots"></div><p class="gear-hint">點選已穿戴的裝備即可精煉。</p>
+          <section class="gear-set-panel" aria-labelledby="gear-set-heading"><h4 id="gear-set-heading">套裝效果</h4><div id="gear-set-list" class="gear-set-list"></div></section>
+          <p class="gear-hint">未指定武器的第一位出戰武將，會試用尚未綁定的舊戰刀。其他武將各自計算裝備，不會共用。羈絆另外在開戰時套用。</p>
+          <div class="gear-owner-actions"><button id="gear-auto-equip" class="city-primary" type="button">一鍵穿戴</button><a class="library-link" href="#generals-bag">前往裝備背包 →</a></div><p class="gear-hint">優先專武、考量配裝戰力，不會挪用其他武將裝備。</p>
+        </section>
+      </div>
+      </div>
+<div id="gear-bag-tabpanel" class="gear-page" role="tabpanel" aria-labelledby="gear-tab-bag" hidden>
+      <section class="gear-panel gear-inventory" aria-labelledby="gear-inventory-heading">
+        <div class="gear-panel-heading"><h3 id="gear-inventory-heading">裝備背包 <span id="gear-count"></span></h3></div><div id="gear-slot-tabs" class="gear-slot-tabs" aria-label="裝備部位"></div><div class="gear-bag-tools"><div class="gear-filters"><select id="gear-slot-filter" hidden><option value="all">全部</option></select><label>品質 <select id="gear-quality-filter"><option value="all">全部</option><option value="exclusive">專武（橘標）</option><option value="orange">橘色</option><option value="gold">金色</option><option value="purple">紫色</option><option value="blue">藍色</option></select></label><label>套裝 <select id="gear-set-filter"><option value="all">全部</option><option value="none">無套裝</option></select></label><label>排序 <select id="gear-sort"><option value="quality">品質優先</option><option value="newest">最近取得</option><option value="refine">精鍊等級</option><option value="stars">星級</option></select></label><label>搜尋 <input id="gear-search" type="search" placeholder="裝備名稱、套裝、武將"></label><label><input type="checkbox" id="gear-unassigned"> 未穿戴</label><label><input type="checkbox" id="gear-locked-filter"> 已鎖定</label><label><input type="checkbox" id="gear-star-filter"> 可升星</label></div></div>
+        <div class="gear-batch-tools"><button id="gear-batch-blue" class="quiet" type="button">選取可分解藍裝</button><button id="gear-batch-clear" class="quiet" type="button">取消全選</button><button id="gear-dismantle" class="city-primary" type="button" disabled>分解 0 件</button></div><div class="gear-bag-layout"><div><div id="gear-grid" class="gear-grid gear-compact-grid"></div><p id="gear-empty" class="gear-hint" hidden>沒有符合條件的裝備。</p></div><aside id="gear-detail" class="gear-detail" aria-label="裝備詳細資訊"></aside></div>
+      </section>
+</div>
+<div id="gear-upgrade-tabpanel" class="gear-page" role="tabpanel" aria-labelledby="gear-tab-upgrade" hidden><div class="gear-upgrade-heading"><label>強化裝備 <select id="gear-upgrade-picker"></select></label><a href="#generals-bag" class="library-link">從背包選擇 →</a></div>
+        <section id="gear-refine-panel" class="gear-panel" aria-labelledby="gear-refine-heading">
+          <div class="gear-panel-heading"><h3 id="gear-refine-heading" tabindex="-1">裝備精煉</h3><span id="gear-refine-target"></span></div>
+          <dl id="gear-gems" class="gear-gems" aria-label="剩餘寶石"></dl>
+          <div id="gear-refine-info" class="gear-refine-info"></div>
+          <div class="gear-scrolls"><label><input id="gear-protection" type="checkbox"> 保護卷</label><label><input id="gear-luck" type="checkbox"> 幸運卷</label></div>
+          <button id="gear-refine-button" class="gear-action" type="button" disabled>選擇精煉目標</button>
+          <div class="refine-batch"><h4>一鍵精煉</h4><label for="gear-batch-target">目標精煉等級 <select id="gear-batch-target" disabled></select></label><div class="gear-scrolls"><label><input id="gear-batch-protection" type="checkbox" checked> 自動使用防爆符</label><label><input id="gear-batch-luck" type="checkbox"> 自動使用幸運符</label></div><button id="gear-batch-button" class="gear-action" type="button" disabled>一鍵精煉</button><small>逐階精煉，最多 100 次；缺材料或指定符文不足時停止。</small></div>
+          <div id="gear-star-panel" class="refine-batch gear-star-panel"><h4>裝備升星</h4><div id="gear-star-progress" class="gear-star-progress" aria-label="裝備星級"></div><p id="gear-star-info" class="gear-hint">請選擇裝備。</p><button id="gear-star-button" class="gear-action" type="button" disabled>升星</button><p id="gear-star-result" class="gear-notice" role="status"></p></div>
+          <p id="gear-refine-result" class="gear-notice" role="status"></p>
+          <p class="gear-hint">共用原工坊的寶石、保護卷與幸運卷。精煉最高 +12；高階失敗可能降級或損毀。</p>
+        </section>
+</div>
+    </section>
+
+    <section id="missions-view" class="recruit shop-page mission-page" aria-labelledby="missions-heading" hidden>
+      <div class="shop-heading"><div><h2 id="missions-heading" tabindex="-1">任務與成就</h2><p id="mission-date"></p></div><button id="mission-claim-all" type="button" class="city-primary">一鍵領取</button></div>
+      <div class="shop-tabs" aria-label="任務分類"><button type="button" id="mission-tab-daily" aria-pressed="true">每日任務</button><button type="button" id="mission-tab-achievement" aria-pressed="false">永久成就</button></div>
+      <section id="mission-activity" class="mission-activity"><div class="mission-activity-heading"><h3>每日活躍度</h3><strong id="mission-points">0 / 80 活躍度</strong></div><div class="mission-progress-track mission-main-track"><span id="mission-activity-fill" class="mission-progress-fill"></span></div><div id="mission-chests" class="mission-chest-grid"></div></section>
+      <h3 id="mission-heading-count" class="mission-list-heading">每日任務</h3><div id="mission-grid" class="mission-list"></div><p id="mission-notice" class="city-notice" role="status"></p>
+    </section>
+    <section id="palace-view" class="recruit palace-page" aria-labelledby="palace-heading" hidden>
+      <div class="palace-hero"><div class="palace-hero-scene palace-art-scene" aria-hidden="true"></div><div class="palace-hero-content"><a href="#city" class="palace-return">← 返回主城</a><h2 id="palace-heading" tabindex="-1">皇宮內苑</h2><p id="palace-counts"></p></div></div>
+      <div class="palace-tabs" aria-label="宮廷區域"><button type="button" id="palace-tab-map">宮苑全景</button><button type="button" id="palace-tab-consorts" aria-pressed="true">後宮</button><button type="button" id="palace-tab-garden" aria-pressed="false">御苑宴會</button><button type="button" id="palace-tab-profiles" aria-pressed="false">后妃養成</button><button type="button" id="palace-tab-treasures" aria-pressed="false">宮廷寶物</button><button type="button" id="palace-tab-duties" aria-pressed="false">宮務才藝</button><button type="button" id="palace-tab-beauties" aria-pressed="false">名姝尋訪</button><button type="button" id="palace-tab-children" aria-pressed="false">子嗣</button><button type="button" id="palace-tab-royals" aria-pressed="false">皇室管理</button><button type="button" id="palace-tab-clan" aria-pressed="false">宗族府邸</button><button type="button" id="palace-tab-court" aria-pressed="false">朝廷官職</button></div>
+      <section id="palace-map" hidden aria-label="宮苑全景">
+        <div class="pm-tools"><span id="pm-wallet"></span><span id="pm-period"></span>
+          <select id="pm-light" aria-label="宮苑光線"><option value="auto">自動（台灣時間）</option><option value="dawn">晨曦</option><option value="day">白晝</option><option value="dusk">黃昏</option><option value="night">夜景</option></select>
+          <button id="pm-motion" type="button">暫停動態</button><button id="pm-minus" aria-label="縮小">−</button><button id="pm-reset">全景</button><button id="pm-plus" aria-label="放大">＋</button></div>
+        <div class="pm-frame"><div id="pm-viewport"><div id="pm-stage"></div></div><aside id="pm-person" hidden></aside></div>
+        <div class="pm-roster"><button type="button" id="pm-lord">主公</button><span id="pm-journey" role="status"></span><button type="button" id="pm-skip" hidden>直接抵達</button><span>尋訪后妃</span><select id="pm-select" aria-label="尋訪后妃"></select><small>點擊宮殿或人物 · 拖曳移動 · 雙指縮放</small></div>
+      </section>
+      <section id="palace-consorts" aria-labelledby="palace-consort-heading"><div class="palace-section-heading"><h3 id="palace-consort-heading">六宮名冊</h3><span id="palace-consort-count"></span></div><div class="palace-interaction-summary"><span>每位后妃的每項互動每日限 1 次，台灣時間 00:00 重置。好感達 40 / 70 / 100，子嗣培育暴擊率分別 +5 / +10 / +15 個百分點。</span><strong id="palace-interaction-resources"></strong></div><div id="palace-birth-summary" class="palace-training-status"></div><div id="palace-consort-grid" class="palace-grid"></div></section>
+      <section id="palace-garden" aria-labelledby="palace-garden-heading" hidden><div class="palace-section-heading"><h3 id="palace-garden-heading">御苑宴會</h3></div><div id="palace-garden-summary" class="palace-training-status"></div><div class="palace-garden-layout"><article class="palace-leisure-panel"><h3>御花園遊賞</h3><div id="palace-garden-activities"></div></article><article class="palace-leisure-panel"><h3>宮廷宴會</h3><div id="palace-banquet-options"></div></article></div><div class="palace-section-heading"><h3>宮廷設施</h3><span id="palace-facility-queue"></span></div><div id="palace-facility-grid" class="palace-grid"></div><div class="palace-leisure-panel palace-events-panel"><h3>近期宮廷紀事</h3><div id="palace-garden-history"></div></div></section><section id="palace-profiles" aria-labelledby="palace-profile-heading" hidden><div class="palace-section-heading"><h3 id="palace-profile-heading">后妃養成</h3></div><div id="palace-profile-summary" class="palace-training-status"></div><div id="palace-profile-grid" class="palace-grid"></div></section><section id="palace-treasures" aria-labelledby="palace-treasure-heading" hidden><div class="palace-section-heading"><h3 id="palace-treasure-heading">宮廷珍寶</h3></div><div id="palace-treasure-summary" class="palace-training-status"></div><div id="palace-treasure-results" class="palace-treasure-results" aria-label="最近抽取結果"></div><div id="palace-treasure-filter" class="palace-section-heading"></div><div id="palace-treasure-grid" class="palace-grid"></div></section><section id="palace-duties" aria-labelledby="palace-duty-heading" hidden><div class="palace-section-heading"><h3 id="palace-duty-heading">宮務與才藝</h3></div><div id="palace-duty-summary" class="palace-training-status"></div><div id="palace-duty-grid" class="palace-grid"></div></section><section id="palace-beauties" aria-labelledby="palace-beauty-heading" hidden><div class="palace-section-heading"><h3 id="palace-beauty-heading">名姝尋訪</h3><span id="palace-beauty-count"></span></div><div class="palace-interaction-summary"><span>達成條件並支付迎聘資源，即可迎入後宮。每位名姝僅能招募一次。</span><strong id="palace-beauty-resources"></strong></div><article class="palace-leisure-panel palace-selection-panel"><h3>名姝選秀</h3><div id="palace-selection-summary"></div><div id="palace-selection-candidates" class="palace-selection-grid"></div></article><div id="palace-beauty-filters" class="palace-section-heading"></div><div id="palace-beauty-grid" class="palace-grid"></div><p class="palace-fiction">古今名姝為架空劇情登場，不受三國年代限制。</p></section>
+      <section id="palace-children" aria-labelledby="palace-child-heading" hidden><div class="palace-section-heading"><h3 id="palace-child-heading">皇室子嗣</h3><div class="palace-filters" aria-label="子嗣分類"><button type="button" id="palace-filter-all" aria-pressed="true">全部</button><button type="button" id="palace-filter-prince" aria-pressed="false">王子</button><button type="button" id="palace-filter-princess" aria-pressed="false">公主</button></div></div><div id="palace-training-status" class="palace-training-status"></div><div id="palace-child-grid" class="palace-grid"></div><p id="palace-child-empty" class="palace-empty" hidden>目前沒有此類子嗣。</p><div class="palace-future" id="palace-benefits"></div></section><section id="palace-royals" aria-labelledby="palace-royal-heading" hidden><div class="palace-section-heading"><h3 id="palace-royal-heading">冊封與儲君</h3></div><div id="palace-royal-summary" class="palace-training-status"></div><div id="palace-royal-grid" class="palace-grid"></div></section><section id="palace-clan" aria-labelledby="palace-clan-heading" hidden><div class="palace-section-heading"><h3 id="palace-clan-heading">皇室宗族</h3></div><div id="palace-clan-summary" class="palace-training-status"></div><div id="palace-clan-grid" class="palace-grid"></div><div class="palace-leisure-panel palace-clan-tree"><h3>皇室族譜</h3><div id="palace-clan-tree"></div></div></section><section id="palace-court" aria-labelledby="palace-court-heading" hidden><div class="palace-section-heading"><h3 id="palace-court-heading">朝廷百官</h3></div><div class="throne-scroll"><div id="throne-hall" aria-label="太極殿朝會"></div></div><p class="throne-guide">點選軍師問策，點選其餘官員查看任免。淡色人像代表空缺或尚未解鎖的席位。</p><div id="palace-court-summary" class="palace-training-status"></div><div id="palace-court-grid" class="palace-grid"></div></section><p id="palace-notice" class="city-notice" role="status"></p>
+    </section>
+    <section id="research-view" class="recruit shop-page research-page" aria-labelledby="research-heading" hidden>
+      <div class="shop-heading"><div><h2 id="research-heading" tabindex="-1">科技研究</h2><p>研究完成後永久提升全軍與城池能力；與 VIP 加成疊加，使用獨立研究隊列。</p></div><span id="research-progress"></span></div>
+      <div class="research-wallet" id="research-wallet"></div>
+      <div class="research-queue-head"><h3 id="research-queue-status"></h3><a href="#shop" class="library-link">前往商城 →</a></div><div class="research-queue-grid"><div class="research-active"><div><small>基礎研究隊列</small><h3 id="research-active-heading"></h3><strong id="research-countdown"></strong></div><select id="research-speed-select" class="speed-select" aria-label="基礎研究加速時間"></select><button id="research-speed" class="city-action" type="button"></button></div><div class="research-active" id="research-second"><div><small>終生卡研究隊列</small><h3 id="research-active-heading-2"></h3><strong id="research-countdown-2"></strong></div><select id="research-speed-select-2" class="speed-select" aria-label="終生卡研究加速時間"></select><button id="research-speed-2" class="city-action" type="button"></button></div></div>
+      <div class="shop-tabs" aria-label="科技分類"><button type="button" id="research-tab-military" aria-pressed="true">軍事</button><button type="button" id="research-tab-economy" aria-pressed="false">內政</button><button type="button" id="research-tab-construction" aria-pressed="false">建設</button><button type="button" id="research-tab-march" aria-pressed="false">行軍</button></div>
+      <div class="tech-layout">
+        <section class="tech-map" aria-label="科技樹">
+          <div class="tech-key"><strong>科技樹</strong><span>實線　已滿足</span><span>虛線　待解鎖</span></div>
+          <div class="tech-chart">
+            <svg id="research-lines" aria-hidden="true" width="100%" height="100%"></svg>
+            <div id="research-grid" class="tech-tree"></div>
+          </div>
+        </section>
+        <section id="research-detail" aria-label="科技詳情" aria-live="polite"></section>
+      </div><p id="research-notice" class="city-notice" role="status"></p>
+    </section>
+    <section id="settings-view" class="recruit shop-page" aria-labelledby="settings-heading" hidden>
+      <div class="shop-heading"><div><h2 id="settings-heading" tabindex="-1">遊戲設定</h2></div></div>
+      <div class="settings-tabs" role="tablist" aria-label="遊戲設定">
+        <button type="button" role="tab" id="settings-tab-session" aria-controls="settings-session" aria-selected="true">帳號與伺服器</button>
+        <button type="button" role="tab" id="settings-tab-create" aria-controls="settings-create" aria-selected="false" tabindex="-1" hidden>建立帳號</button>
+        <button type="button" role="tab" id="settings-tab-history" aria-controls="settings-history" aria-selected="false" tabindex="-1" hidden>登入紀錄</button>
+        <button type="button" role="tab" id="settings-tab-test" aria-controls="settings-test" aria-selected="false" tabindex="-1">測試模式</button>
+      </div>
+      <div id="settings-session" role="tabpanel" aria-labelledby="settings-tab-session">
+      <article class="shop-item"><h4 id="session-info">登入資訊</h4><button id="logout" type="button" class="city-primary">切換伺服器</button></article>
+      </div>
+      <div id="settings-create" role="tabpanel" aria-labelledby="settings-tab-create" hidden>
+      <div id="account-create" hidden></div>
+      </div>
+      <section id="settings-history" role="tabpanel" aria-labelledby="settings-tab-history" hidden>
+        <button type="button" id="history-refresh" class="city-primary">重新整理</button>
+        <p id="history-note" role="status"></p>
+        <div class="login-log"><table><thead><tr><th>登入時間（台灣）</th><th>帳號</th><th>來源 IP</th><th>伺服器</th></tr></thead><tbody id="history-body"></tbody></table></div>
+      </section>
+      <div id="settings-test" role="tabpanel" aria-labelledby="settings-tab-test" hidden>
+      <article class="shop-item"><h4>測試模式</h4><p id="test-status"></p><button type="button" id="test-toggle" class="city-primary"></button></article>
+      <div id="test-controls" class="shop-grid"><article class="shop-item"><h4>VIP 測試</h4><button id="test-vip" class="city-primary" type="button">增加 1,000 VIP 經驗</button></article><article class="shop-item"><h4>城池資源補給</h4><p>糧草、銀兩各 +1,000；兵書 +100。</p><button id="test-resources" class="city-primary" type="button">免費領取資源</button></article><article class="shop-item"><h4>鑽石補給</h4><button id="test-diamonds" class="city-primary" type="button">免費領取 1,000 鑽石</button></article><article class="shop-item"><h4>武將補給</h4><button id="test-generals" class="city-primary" type="button">免費招募 10 次</button></article><article class="shop-item"><h4>裝備補給</h4><button id="test-weapons" class="city-primary" type="button">免費抽裝備 10 次</button></article><article class="shop-item"><h4>精煉符</h4><p>於精煉介面直接勾選幸運符與防爆符，不消耗庫存；仍依原有精煉規則。</p><a href="#generals-equip" class="library-link">前往裝備精煉 →</a></article></div><p id="test-notice" class="city-notice" role="status"></p>
+      </div>
+    </section>
+    <section id="shop-view" class="recruit shop-page" aria-labelledby="shop-heading" hidden>
+      <div class="shop-heading"><div><h2 id="shop-heading" tabindex="-1">鑽石商城</h2><p>鑽石可在遊戲內取得，與精煉材料「鑽石」分開計算。</p></div><div class="shop-wallet"><span>◆ 鑽石</span><strong id="shop-diamonds">1000</strong></div></div>
+      <div class="shop-tabs" aria-label="商城分類"><button type="button" id="shop-tab-goods" aria-pressed="true">道具商城</button><button type="button" id="shop-tab-fragments" aria-pressed="false">武將碎片商城</button><button type="button" id="shop-tab-weapons" aria-pressed="false">武器商城</button><button type="button" id="shop-tab-cards" aria-pressed="false">月卡／終生卡</button><button type="button" id="shop-tab-vip" aria-pressed="false">VIP 特權</button></div>
+      <div class="shop-stock-heading"><div><h3 id="shop-section-heading">道具商城</h3><p id="shop-section-note"></p></div><button type="button" id="shop-refresh" class="city-action" hidden>刷新商品</button></div>
+      <div id="shop-grid" class="shop-grid"></div><p id="shop-notice" class="city-notice" role="status"></p>
+      <div class="shop-footer"><span>初始鑽石 1,000 · 首次主線通關 +100 · 重複通關 +20 · 挑戰通關 +30 · 城池攻占 +100 · 首領試煉 +20</span></div>
+    </section>
+    <section id="campaign-view" class="recruit campaign" aria-labelledby="campaign-heading" hidden>
+      <div class="campaign-heading">
+        <div><h2 id="campaign-heading" tabindex="-1">三國征戰</h2><p id="campaign-progress" role="status">已通關 0 / 10 章</p><p>依序挑戰敵軍，通過所有波次解鎖下一章。每次進場回復全隊生命，波次間不自動回復。</p></div>
+        <button type="button" class="quiet" id="campaign-trial">首領試煉 →</button>
+      </div>
+      <section class="challenge-section" aria-labelledby="challenge-heading">
+        <div class="challenge-heading"><h3 id="challenge-heading">副本與挑戰</h3><p id="challenge-day"></p></div>
+        <div id="challenge-grid" class="challenge-grid"></div>
+      </section>
+      <section class="expedition-section" aria-labelledby="expedition-heading"><div class="challenge-heading"><h3 id="expedition-heading">掃蕩與自動征戰</h3><p id="expedition-limit"></p></div><div id="expedition-content"></div><p id="expedition-notice" class="city-notice" role="status"></p></section><h3 class="campaign-story-heading">主線戰役</h3>
+      <div id="campaign-grid" class="campaign-grid"></div>
+    </section>
+
+    <div class="layout" id="battle-view">
+      <section class="game" aria-label="帝御天下戰鬥區">
+        <div class="battle-context"><div><h2 id="battle-context-title">首領試煉</h2><p id="battle-context-detail">擊敗夏侯惇，取得裝備與兵書。</p></div><a id="battle-context-link" class="library-link" href="#campaign">征戰關卡 →</a></div>
+        <div class="arena" id="arena">
+          <div id="stage" aria-hidden="true"></div>
+          <div class="arena-shade" aria-hidden="true"></div>
+          <div id="enemy-standard" class="enemy-standard" aria-hidden="true" hidden><span id="enemy-sigil"></span><small id="enemy-rank"></small></div>
+          <div class="boss-hud">
+            <div class="boss-title"><span id="enemy-type">首領</span><h2 id="enemy-name">夏侯惇</h2><span id="phase">守勢</span></div>
+            <div class="meter boss-meter" id="boss-meter" role="progressbar" aria-label="首領生命"><i id="boss-fill"></i><span id="boss-hp">320 / 320</span></div>
+            <div class="armor"><span>戰甲</span><div id="armor" aria-label="戰甲完整度"><i></i><i></i></div></div>
+          </div>
+          <div id="cue" class="cue" data-tone="idle" hidden>
+            <span id="cue-label"></span><strong id="cue-title"></strong><span id="cue-time"></span>
+            <i id="cue-fill"></i>
+          </div>
+          <div class="player-hud">
+            <div class="player-name"><span id="battle-general-mark" class="player-mark" aria-hidden="true">◆</span> <span id="battle-general-name">趙雲</span> <span id="battle-weapon"></span></div>
+            <p id="battle-weapon-stats" class="battle-weapon-stats" hidden></p>
+            <div class="meter player-meter" id="player-meter" role="progressbar" aria-label="玩家生命"><i id="player-fill"></i><span id="player-hp">100 / 100</span></div>
+          </div>
+          <div class="arena-status" id="arena-status">等待開戰</div>
+
+          <div class="start" id="overlay">
+            <div class="start-card">
+              <div class="start-mark" aria-hidden="true">◈</div>
+              <p class="eyebrow" id="overlay-label">三國首領試煉</p>
+              <h2 id="overlay-title">夏侯惇</h2>
+              <p id="overlay-copy">擊碎戰甲、追擊弱點，趕在怒斬響起前打斷敵將。</p>
+              <p id="overlay-loot" hidden></p>
+              <p id="overlay-troop-loss" hidden></p>
+              <a id="world-result-link" href="#world" class="library-link" hidden>返回天下地圖 →</a>
+              <p id="overlay-stats" hidden></p>
+              <button id="start" class="primary" type="button" disabled>開始挑戰 <span aria-hidden="true">→</span></button>
+              <a id="loot-link" class="loot-link" href="#forge" hidden>查看裝備背包</a>
+              <a id="next-chapter-link" class="loot-link" href="#battle" hidden>挑戰下一章 →</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="skillbar" aria-label="戰鬥技能">
+          <button disabled type="button" class="skill" data-action="rend" style="--accent:#e8b96b"><span class="skill-top"><span class="skill-icon" aria-hidden="true">╱</span><kbd>1</kbd></span><strong>裂甲</strong><small>削弱戰甲</small><span class="skill-state">可用</span></button>
+          <button disabled type="button" class="skill" data-action="follow" style="--accent:#73e5cc"><span class="skill-top"><span class="skill-icon" aria-hidden="true">✦</span><kbd>2</kbd></span><strong>龍膽斬</strong><small>破防後接招</small><span class="skill-state">等待破防</span></button>
+          <button disabled type="button" class="skill" data-action="interrupt" style="--accent:#f4a477"><span class="skill-top"><span class="skill-icon" aria-hidden="true">ϟ</span><kbd>3</kbd></span><strong>震擊</strong><small>打斷怒斬</small><span class="skill-state">等待蓄力</span></button>
+          <button disabled type="button" class="skill" data-action="guard" style="--accent:#aabde7"><span class="skill-top"><span class="skill-icon" aria-hidden="true">◇</span><kbd>4</kbd></span><strong>格擋</strong><small>減輕下次傷害</small><span class="skill-state">可用</span></button>
+        </div>
+        <section class="team-combat-panel" aria-labelledby="team-combat-heading">
+          <div class="team-combat-heading"><h2 id="team-combat-heading">出戰武將 · 專屬特技</h2><a href="#generals" class="library-link">編輯陣容 →</a></div>
+          <p id="battle-power" class="battle-power"></p><div id="battle-bonds" class="battle-bonds" aria-live="polite"></div>
+          <div id="battle-team" class="battle-team"></div>
+          <p class="team-combat-note">按 5／6／7 施放對應特技；按 8／9／0 施放已穿戴專武的獨立技能。副將每 4 秒援擊。守勢可防禦全隊，橫掃會攻擊所有存活武將。特技基礎傷害為對應能力 × 30% × 技能倍率；敵將有戰甲時物理特技減傷 30%。</p>
+        </section>
+      </section>
+
+      <aside class="sidebar" aria-label="戰鬥資訊">
+        <section class="panel guide">
+          <h2>試煉指引</h2>
+          <ol>
+            <li><kbd>1</kbd><div><strong>打破戰甲</strong><p>兩次裂甲，露出弱點。</p></div></li>
+            <li><kbd>2</kbd><div><strong>追擊弱點</strong><p>在青色倒數結束前接招。</p></div></li>
+            <li><kbd>3</kbd><div><strong>阻止怒斬</strong><p>怒斬蓄力時，用震擊打斷。</p></div></li>
+            <li><kbd>4</kbd><div><strong>擋下橫掃</strong><p>看見橫掃預警，等倒數開始再格擋。</p></div></li>
+          </ol>
+        </section>
+        <section class="panel report">
+          <div class="report-heading"><h2>戰鬥紀錄</h2><time id="timer">00:00</time></div>
+          <dl class="stats">
+            <div><dt>破防</dt><dd id="break-count">0</dd></div>
+            <div><dt>接招</dt><dd id="follow-count">0</dd></div>
+            <div><dt>打斷</dt><dd id="interrupt-count">0</dd></div>
+            <div><dt>特技</dt><dd id="special-count">0</dd></div><div><dt>專武技</dt><dd id="exclusive-count">0</dd></div>
+          </dl>
+          <ol id="feed" class="feed" aria-live="polite"><li>開始挑戰後會記錄每次出手。</li></ol>
+        </section>
+        <section class="panel clear-panel" aria-labelledby="clear-heading">
+          <div class="report-heading"><h2 id="clear-heading">通關紀錄</h2><span id="clear-count">0 場</span></div>
+          <p id="clear-empty">擊倒夏侯惇後，會記下用時與當時的武器。</p>
+          <ol id="clear-runs" class="clear-runs" hidden></ol>
+        </section>
+      </aside>
+    </div>
+
+    <section id="forge-view" class="forge" aria-labelledby="forge-heading" hidden>
+      <div class="forge-heading">
+        <div>
+          <h2 id="forge-heading" tabindex="-1">精鍊工坊</h2>
+          <p>精鍊青鋒刀，提高下一場試煉的傷害。</p>
+        </div>
+        <div class="forge-best"><span>最高紀錄</span><strong id="forge-best">+0</strong></div>
+      </div>
+
+      <section class="panel equipment-panel" aria-labelledby="equipment-heading">
+        <div class="equipment-heading">
+          <div><h3 id="equipment-heading" tabindex="-1">裝備背包</h3><p id="equipment-equipped">穿戴中：青鋒刀 #01 +0</p></div>
+          <div class="equipment-tools">
+            <span id="equipment-count">1 把</span>
+            <button class="quiet" id="dismantle-batch" type="button" aria-haspopup="dialog" disabled>批次分解</button>
+          </div>
+        </div>
+        <div class="equipment-controls">
+          <label for="equipment-sort">排序</label>
+          <select id="equipment-sort" aria-controls="equipment-list">
+            <option value="id">取得順序</option>
+            <option value="attack">攻擊力</option>
+            <option value="crit">暴擊率</option>
+            <option value="level">精鍊等級</option>
+          </select>
+          <select id="equipment-direction" aria-label="排序方向" aria-controls="equipment-list">
+            <option value="asc">最早優先</option>
+            <option value="desc">最新優先</option>
+          </select>
+          <label class="equipment-filter"><input type="checkbox" id="equipment-unlocked" aria-controls="equipment-list"> 只看未鎖定</label>
+        </div>
+        <p id="equipment-empty" hidden>背包目前是空的。擊倒夏侯惇或領取試煉補給即可取得戰刀。</p>
+        <ul id="equipment-list" class="equipment-list" aria-label="持有的戰刀"></ul>
+        <p id="equipment-notice" role="status"></p>
+      </section>
+
+      <div class="forge-layout">
+        <div class="weapon-card" id="weapon-card">
+          <div class="weapon-info"><h3>青鋒刀</h3><span id="weapon-target-label">精鍊目標 #01</span></div>
+          <img class="weapon-art" src="art/cutlass.png" alt="" draggable="false">
+          <div class="weapon-current">
+            <strong id="weapon-grade">+0</strong>
+            <dl class="weapon-base-stats" id="weapon-base-stats" aria-label="戰刀基礎屬性">
+              <div><dt>攻擊力</dt><dd id="weapon-attack">10</dd></div>
+              <div><dt>暴擊率</dt><dd id="weapon-crit">0%</dd></div>
+            </dl>
+            <span id="weapon-bonus">精鍊傷害 +0%</span>
+          </div>
+        </div>
+
+        <div class="forge-action panel">
+          <div class="forge-attempt"><h3>下一階精鍊</h3><strong id="forge-target">+0 → +1</strong></div>
+          <p class="forge-damage-gain" id="forge-damage-gain">精鍊傷害 +0% → +4%</p>
+          <dl class="forge-odds">
+            <div><dt>成功率</dt><dd id="forge-rate">100%</dd><small id="forge-base-rate" hidden></small></div>
+            <div><dt>消耗</dt><dd id="forge-cost">水晶 ×1</dd></div>
+          </dl>
+          <fieldset class="forge-scrolls">
+            <legend>精鍊輔助符</legend>
+            <div class="forge-scroll-options">
+              <label class="forge-scroll"><input type="checkbox" id="forge-scroll-protection" aria-describedby="forge-protection-help" disabled><span><strong>防爆符</strong><small id="forge-protection-help"></small></span><span class="scroll-count" id="forge-protection-count"></span></label>
+              <label class="forge-scroll"><input type="checkbox" id="forge-scroll-luck" aria-describedby="forge-luck-help" disabled><span><strong>成功率符</strong><small id="forge-luck-help"></small></span><span class="scroll-count" id="forge-luck-count"></span></label>
+            </div>
+            <p>勾選的符每次各消耗 1 張。試煉補給與夏侯惇掉落都能取得。</p>
+          </fieldset>
+          <p id="forge-risk" class="forge-risk">此階必定成功。</p>
+          <button class="primary forge-roll" id="forge-roll" type="button">精鍊至 +1</button>
+          <div class="refine-batch"><h4>一鍵精鍊</h4><label for="forge-batch-target">目標精鍊等級 <select id="forge-batch-target" disabled></select></label><div class="gear-scrolls"><label><input id="forge-batch-protection" type="checkbox" checked> 自動使用防爆符</label><label><input id="forge-batch-luck" type="checkbox"> 自動使用幸運符</label></div><button id="forge-batch-button" class="primary forge-roll" type="button" disabled>一鍵精鍊</button><small>逐階精鍊，最多 100 次；缺材料或指定符文不足時停止。</small></div>
+          <p id="forge-result" class="forge-result" role="status" aria-live="polite">選擇精鍊，即可開始衝裝。</p>
+          <div class="forge-bag">
+            <div class="forge-bag-header"><h3>材料袋</h3><button class="quiet" id="forge-supplies" type="button">領取試煉補給</button></div>
+            <dl class="gem-list" id="gem-list"></dl>
+            <p id="drop-rules"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="forge-footer">
+        <section class="panel forge-rules" aria-labelledby="forge-rules-heading">
+          <h3 id="forge-rules-heading">精鍊規則</h3>
+          <table><thead><tr><th scope="col">目標</th><th scope="col">材料</th><th scope="col">失敗代價</th></tr></thead>
+          <tbody>
+            <tr><td>+1～+3</td><td>水晶</td><td>必定成功</td></tr>
+            <tr><td>+4～+6</td><td>紅寶石</td><td>維持等級</td></tr>
+            <tr><td>+7／+8</td><td>鑽石</td><td>退回 +3／+2</td></tr>
+            <tr><td>+9</td><td>鑽石</td><td>武器碎裂</td></tr>
+            <tr><td>+10～+12</td><td>粉紅鑽石</td><td>武器碎裂</td></tr>
+          </tbody></table>
+        </section>
+        <section class="panel forge-history" aria-labelledby="forge-history-heading">
+          <h3 id="forge-history-heading">工坊紀錄</h3>
+          <ul id="forge-history" class="feed"></ul>
+          <p id="forge-storage" hidden>瀏覽器無法儲存工坊進度。關閉或重整頁面會失去這次的紀錄。</p>
+        </section>
+      </div>
+    </section>
+  </main>
+  <dialog id="comparison-dialog" aria-labelledby="comparison-title" aria-describedby="comparison-note">
+    <div class="comparison-header">
+      <h2 id="comparison-title">裝備比較</h2>
+      <button class="quiet" id="comparison-close" type="button" autofocus>關閉</button>
+    </div>
+    <div class="comparison-weapons">
+      <div><span>目前穿戴</span><strong id="comparison-equipped"></strong></div>
+      <div><span>比較戰刀</span><strong id="comparison-candidate"></strong></div>
+    </div>
+    <label class="comparison-preview">試算比較戰刀的精鍊等級 <select id="comparison-level" aria-controls="comparison-table"></select></label>
+    <table id="comparison-table" class="comparison-table">
+      <thead><tr><th scope="col">屬性</th><th scope="col">目前穿戴</th><th scope="col">比較戰刀</th><th scope="col">差異</th></tr></thead>
+      <tbody id="comparison-values"></tbody>
+    </table>
+    <p id="comparison-note">以夏侯惇戰甲完整時的第一下裂甲試算。裂甲傷害為未暴擊數值，平均傷害計入暴擊機率。</p>
+  </dialog>
+  <dialog id="dismantle-dialog" aria-labelledby="dismantle-title" aria-describedby="dismantle-impact">
+    <form id="dismantle-form">
+      <h2 id="dismantle-title">分解戰刀</h2>
+      <ul id="dismantle-items" class="dismantle-items" aria-label="待分解的戰刀"></ul>
+      <h3>可獲得的材料</h3>
+      <ul id="dismantle-gems" class="dismantle-gems"></ul>
+      <p id="dismantle-impact"></p>
+      <p id="dismantle-update" role="status"></p>
+      <div class="dismantle-actions">
+        <button class="quiet" id="dismantle-cancel" type="button" autofocus>取消</button>
+        <button class="primary" id="dismantle-confirm" type="submit">確認分解</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="council" aria-labelledby="council-title">
+    <div class="council-head"><h2 id="council-title">軍師問策</h2><button id="council-close" class="city-action">關閉</button></div>
+    <p id="council-speaker"></p>
+    <ol id="council-list"></ol>
+    <div class="council-actions"><button id="council-appoint" class="city-action">軍師任免</button><button id="council-refresh" class="city-primary">重新問策</button></div>
+  </dialog>
+</body>
+</html>

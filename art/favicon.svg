@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>帝御天下</title>
+  <linearGradient id="red" x2="0" y2="1">
+    <stop stop-color="#ad3022"/><stop offset="1" stop-color="#490916"/>
+  </linearGradient>
+  <linearGradient id="gold" x2="0" y2="1">
+    <stop stop-color="#fff2ae"/><stop offset="1" stop-color="#f5ae35"/>
+  </linearGradient>
+  <rect x=".75" y=".75" width="30.5" height="30.5" rx="7" fill="url(#red)" stroke="#dfaa51" stroke-width="1.5"/>
+  <path fill="url(#gold)" d="M4 9l7 5 5-10 5 10 7-5-3 12H7zm3 14h18v3H7z"/>
+  <path fill="#9b191a" d="M16 12l3 4-3 4-3-4z"/>
+</svg>

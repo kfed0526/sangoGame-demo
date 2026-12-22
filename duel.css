@@ -1,0 +1,48 @@
+#duel-open{background:#4a2415;color:#ffda8a;border:1px solid #ac773e;font-size:13px;padding:5px 11px;border-radius:5px;white-space:nowrap}
+#mounted-duel{padding:0;margin:auto;width:min(100vw,calc((100dvh - 172px)*1.78),1500px);max-width:100vw;max-height:100dvh;border:1px solid #aa824f;background:#1c120e;color:#ffdf9f;font:clamp(12px,1.2vw,18px) Georgia,"Microsoft JhengHei",serif;box-shadow:0 20px 80px #000;border-radius:9px}
+#mounted-duel::backdrop{background:rgba(10,6,5,.92)}
+.duel-arena{position:relative;aspect-ratio:16/9;overflow:hidden}
+.duel-arena::before{content:"";position:absolute;inset:0;background:url(art/hulao.png) center/cover;transform:translateX(var(--duel-pan,0%)) scale(var(--duel-scale,1))}
+#mounted-duel canvas{display:block;position:absolute;inset:0;width:100%;height:100%;background:transparent}
+.duel-hud{position:absolute;inset:0 0 auto;padding:1.3% 3% 4%;background:linear-gradient(#100a08eb,transparent);display:grid;grid-template-columns:1fr 24% 1fr;text-shadow:1px 2px 3px black;font-weight:bold;font-size:clamp(10px,1.2vw,17px)}
+.duel-unit:last-child{text-align:right}
+@media(min-width:760px){
+  .duel-unit{position:relative;padding-left:18%}
+  .duel-unit:last-child{padding:0 18% 0 0}
+  .duel-unit:before{content:"";position:absolute;left:-3%;top:0;width:18%;aspect-ratio:1;border-radius:50%;border:2px solid #d5a656;background:url(art/generals-atlas.png) 75% 100%/500% 200%;box-shadow:0 2px 9px #130905}
+  .duel-unit:last-child:before{left:auto;right:-3%;background:url(art/general-lu-bu.png) center 10%/cover}
+}
+.duel-unit strong{font-size:1.55em;color:#ffdb86}
+.duel-unit div{margin:3px 0;height:.88em;background:#241713;border:1px solid #e7b76f;box-shadow:0 2px 5px #0008;transform:skew(-12deg)}
+.duel-unit span{display:block;height:100%;background:linear-gradient(#ff9e79,#c72820 50%,#8c1911)}
+.duel-unit div+div{height:.53em}
+.duel-unit div+div span{background:#67bc77}
+.duel-unit:last-child span{margin-left:auto}
+.duel-place{text-align:center;align-self:start;background:linear-gradient(90deg,transparent,#27160ef0 16% 84%,transparent);font-weight:bold;letter-spacing:.14em;font-size:1.55em}
+.duel-place small,.duel-moves small{display:block;font-size:.7em}
+.duel-feed,.duel-impact{position:absolute;left:50%;transform:translateX(-50%);text-align:center;text-shadow:1px 2px 3px #120704}
+.duel-feed{bottom:2%;background:#211409de;padding:6px 2%;border-block:1px solid #c49054;width:max-content;max-width:98%;border-radius:5px}
+.duel-impact{top:35%;font-weight:900;font-size:clamp(27px,5vw,78px);color:#ffe195;white-space:nowrap;text-shadow:0 3px 3px #280d03,0 0 24px #863900}
+.duel-controls{padding:6px 2%;border-top:2px solid #ab743c;background:linear-gradient(#362116,#130e0c)}
+.duel-line,.duel-moves{display:flex;justify-content:space-between;align-items:center;text-align:center;gap:1%}
+#mounted-duel button{color:#ffdfa1;border:1px solid #946236;border-radius:5px;background:#2d1b12;padding:4px 10px;white-space:nowrap;min-height:0;font:inherit;cursor:pointer}
+.duel-moves{max-width:860px;margin:6px auto}
+#mounted-duel .duel-moves button{flex:1;padding:3px 0;font-weight:bold;background:linear-gradient(#34363a,#121522 58%,#2e1d11);line-height:1.2}
+.duel-moves i{display:block;font:normal bold 30px/1.15 serif;color:#eece96;text-shadow:0 0 10px #f99330}
+.duel-moves button:nth-child(7) i,.duel-moves button:nth-child(4) i{color:#98ffdc;text-shadow:0 0 9px #14b793}
+#mounted-duel button:disabled{opacity:.46;cursor:default}
+#mounted-duel button:enabled:is(:hover,:focus-visible){border-color:#ffdc7c;box-shadow:0 0 10px #f59b35,inset 0 0 9px #d67216}
+.duel-help{text-align:center;font-size:12px;color:#d6bea1;min-height:18px}
+.duel-help{text-wrap:balance}
+@media(max-width:550px){
+  .duel-arena{padding-top:48px;box-sizing:content-box}
+  #mounted-duel canvas{top:36px;height:calc(100% - 48px)}
+  .duel-hud{background:linear-gradient(#120d0b,#1d120ec9 75%,transparent)}
+  .duel-feed{font-size:10px}
+}
+@media(max-width:650px),(max-height:530px){
+  #mounted-duel{width:min(100vw, max(550px,calc((100dvh - 125px)*1.78)));font-size:11px}
+  .duel-moves i{font-size:19px}.duel-help{font-size:10px}.duel-moves small{font-size:9px}
+  .duel-feed{padding:2px}.duel-hud{font-size:10px}.duel-unit strong{font-size:1.2em}
+  .duel-controls{padding:3px 1%}.duel-moves{margin:3px auto}
+}

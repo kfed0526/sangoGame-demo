@@ -1,0 +1,192 @@
+.top { flex-wrap: wrap; }
+.view-nav { display: flex; gap: 4px; padding: 4px; border: 1px solid #34484a; border-radius: 8px; background: #111d20; }
+.view-nav a { display: block; padding: 6px 12px; border-radius: 5px; text-decoration: none; color: #bacdc8; font-size: 13px; white-space: nowrap; }
+.view-nav a:hover { background: #203537; color: #ecf4ef; }
+.view-nav a[aria-current] { background: #274742; color: #cdf9ed; box-shadow: inset 0 0 0 1px #467267; }
+.view-nav a:focus-visible { outline: 2px solid var(--teal); }
+#battle-weapon { color: #9be1cf; padding-left: 4px; }
+.forge { --gold: #ecc185; }
+.forge h3 { margin: 0; font-size: 15px; letter-spacing: .06em; }
+.forge-heading { display: flex; align-items: end; justify-content: space-between; gap: 10px; margin: 7px 0 19px; }
+.forge-heading h2 { color: #eef2ec; line-height: 1.15; font-size: clamp(29px, 4vw, 48px); letter-spacing: .05em; }
+.forge-heading h2:focus { outline: none; }
+.forge-heading p { color: var(--muted); margin-top: 8px; font-size: 14px; }
+.forge-best { display: flex; align-items: center; gap: 12px; flex-shrink: 0; padding: 7px 11px; border: 1px solid #635236; border-radius: 7px; background: #27271f; color: var(--gold); }
+.forge-best span { font-size: 11px; white-space: nowrap; }
+.forge-best strong { font-size: 20px; line-height: 1; }
+.forge-layout, .forge-footer { display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr); gap: 16px; }
+.equipment-panel { margin-bottom: 15px; padding: 13px 16px; }
+.equipment-heading { display: flex; justify-content: space-between; gap: 10px; align-items: start; }
+.equipment-heading p, #equipment-empty { margin-top: 5px; font-size: 12px; color: var(--muted); }
+#equipment-count, #clear-count { color: #a6d5ca; font-size: 12px; white-space: nowrap; }
+.equipment-tools { display: flex; align-items: center; gap: 7px; }
+.equipment-tools .quiet { padding: 5px 8px; font-size: 12px; }
+.equipment-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 9px; font-size: 12px; color: var(--muted); }
+.equipment-controls select { padding: 4px 6px; min-height: 29px; border: 1px solid #435c5d; border-radius: 5px; background: #17272a; color: #d8e7e3; font: inherit; }
+.equipment-filter { display: inline-flex; gap: 4px; align-items: center; padding: 3px 5px; margin-left: 2px; border-radius: 5px; color: #c5d7d3; cursor: pointer; }
+.equipment-filter:hover, .equipment-filter:has(input:checked) { background: #24413f; }
+.equipment-filter input { width: 15px; height: 15px; margin: 0; accent-color: var(--teal); }
+.equipment-controls :is(select, input):focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.equipment-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 259px), 1fr)); gap: 7px; list-style: none; padding: 0; margin: 10px 0 0; max-height: 222px; overflow: auto; scrollbar-width: thin; }
+.equipment-list:empty { display: none; }
+.equipment-item { display: grid; gap: 7px; padding: 8px; border: 1px solid #36494a; border-radius: 6px; background: #1b2a2c; }
+.equipment-item[data-selected="true"] { border-color: #b28d5b; background: #2b302a; }
+.equipment-identity { display: flex; align-items: center; gap: 7px; width: fit-content; }
+.equipment-identity input { width: 17px; height: 17px; margin: 0; accent-color: var(--teal); cursor: pointer; }
+.equipment-identity input:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.equipment-identity input:disabled { cursor: default; }
+.equipment-label { display: block; border: 0; padding: 0; background: transparent; color: #e4f2ed; font-size: 12px; line-height: 1.45; text-align: left; white-space: nowrap; }
+.equipment-label:hover { color: var(--teal); text-decoration: underline; text-underline-offset: 2px; }
+.equipment-label strong { color: var(--gold); }
+.equipment-stats { display: block; margin-top: 2px; color: #bad7cf; font-size: 11px; font-variant-numeric: tabular-nums; }
+.equipment-actions { display: flex; flex-wrap: wrap; gap: 4px; }
+.equipment-actions .quiet { padding: 4px 6px; font-size: 11px; }
+.equipment-actions [aria-pressed="true"] { opacity: 1; color: #a5e7d6; background: #25423e; border-color: #496d64; }
+.equipment-actions [data-action="target"][aria-pressed="true"] { color: #f3cf96; border-color: #8b6b45; background: #3c3225; }
+.equipment-actions [data-action="lock"][aria-pressed="true"] { color: #ffe4b5; border-color: #81704c; background: #473921; }
+.equipment-actions [data-action="dismantle"] { color: #edb7a4; border-color: #6c4e47; }
+.equipment-actions [data-action="dismantle"]:hover:not(:disabled) { background: #48332d; }
+#equipment-notice { margin-top: 9px; color: #9de6d1; font-size: 12px; }
+#equipment-notice:empty { margin: 0; }
+#equipment-heading:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+.weapon-card { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; min-height: 353px; padding: 23px; border: 1px solid #496762; border-radius: 13px; background: radial-gradient(ellipse at 53% 53%, #284c43, #172828 49%, #101c20 80%); }
+.weapon-card::before { content: ''; pointer-events: none; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, #142326, transparent 45%, #102124), url('art/arena.png') center 62% / cover; opacity: .14; }
+.weapon-card::after { content: ''; z-index: -1; pointer-events: none; position: absolute; width: min(61%, 305px); aspect-ratio: 1; left: 53%; top: 51%; transform: translate(-50%, -50%); border-radius: 50%; border: 1px solid #b2d6b547; outline: 1px dashed #a9bfa62b; outline-offset: 13px; box-shadow: inset 0 0 0 20px #b9ddbd0b; }
+.weapon-info { position: relative; z-index: 1; pointer-events: none; }
+.weapon-info h3 { font-size: clamp(19px, 2.3vw, 27px); color: #f4ead7; text-shadow: 0 1px 8px #020e0e; }
+.weapon-info span, .weapon-current span { display: block; font-size: 13px; margin-top: 4px; color: #bfd0c8; }
+.weapon-art { position: absolute; inset: 7% 4% 6% 12%; width: 84%; height: 87%; object-fit: contain; filter: drop-shadow(0 12px 15px #081313b0); user-select: none; pointer-events: none; }
+.weapon-current { position: relative; z-index: 1; }
+.weapon-current strong { display: block; color: var(--gold); font-size: clamp(36px, 6vw, 62px); line-height: .98; letter-spacing: -.05em; text-shadow: 0 2px 20px #0d211f; }
+.weapon-base-stats { display: flex; gap: 5px; margin-top: 8px; }
+.weapon-base-stats div { display: flex; align-items: baseline; gap: 5px; padding: 3px 6px; border: 1px solid #57746d; border-radius: 4px; background: #142b2bed; }
+.weapon-base-stats dt { color: #c3d8d2; font-size: 10px; }
+.weapon-base-stats dd { color: #a5efdd; font-weight: 800; font-size: 13px; }
+.weapon-card[data-tier="3"] .weapon-art, .weapon-card[data-tier="4"] .weapon-art { filter: drop-shadow(0 0 13px #75e9c98a) drop-shadow(0 12px 15px #081313b0); }
+.weapon-card[data-tier="4"] .weapon-current strong { color: #ffd6ee; }
+.weapon-card[data-tier="empty"] .weapon-art { opacity: .16; filter: grayscale(1); }
+.weapon-card[data-tier="empty"] .weapon-current strong { color: #c5d7d0; font-size: clamp(24px, 4vw, 37px); }
+.forge-action { padding: 20px; }
+.forge-attempt, .forge-bag-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.forge-attempt strong { color: var(--gold); font-size: 22px; white-space: nowrap; }
+.forge-damage-gain { color: #ade3d6; font-size: 12px; margin-top: 4px; }
+.forge-odds { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0 9px; }
+.forge-odds div { min-width: 0; background: #1b2c2e; border: 1px solid #2c4140; border-radius: 6px; padding: 8px 10px; }
+.forge-odds dt { font-size: 11px; color: var(--muted); }
+.forge-odds dd { color: #e5f2ec; font-size: 20px; font-weight: 800; margin-top: 2px; }
+.forge-odds small { color: #9edcca; font-size: 11px; }
+.forge-scrolls { padding: 0; margin: 10px 0 8px; min-inline-size: 0; border: 0; }
+.forge-scrolls legend { padding: 0; margin-bottom: 5px; color: #e5f2ec; font-size: 13px; font-weight: 700; }
+.forge-scrolls > p { margin-top: 5px; color: var(--muted); font-size: 11px; }
+.forge-scroll-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.forge-scroll { display: flex; align-items: flex-start; gap: 5px; padding: 6px; border: 1px solid #3d5553; border-radius: 5px; background: #192d30; cursor: pointer; }
+.forge-scroll:has(input:checked) { border-color: #79b4a5; background: #24423e; }
+.forge-scroll:has(input:disabled) { cursor: default; }
+.forge-scroll input { margin: 2px 0 0; accent-color: var(--teal); }
+.forge-scroll input:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.forge-scroll strong { display: block; font-size: 12px; }
+.forge-scroll small { display: block; margin-top: 2px; color: var(--muted); font-size: 10px; line-height: 1.4; }
+.scroll-count { margin-left: auto; color: #a5d3c8; font-variant-numeric: tabular-nums; font-size: 11px; white-space: nowrap; }
+.forge-risk { min-height: 20px; font-size: 13px; color: #efcd94; line-height: 1.45; }
+.forge-risk[data-risk="break"] { color: #ffae9e; }
+.forge-roll { width: 100%; margin-top: 8px; }
+.forge-roll[aria-disabled="true"] { opacity: .55; cursor: default; }
+.forge-roll[aria-disabled="true"]:hover { background: #94e5d0; }
+.forge-result { min-height: 44px; padding: 6px 0 7px; display: grid; align-items: center; color: var(--muted); font-size: 13px; }
+.forge-result[data-kind="success"], .forge-history li[data-kind="success"] { color: #8de8cf; }
+.forge-result[data-kind="break"], .forge-history li[data-kind="break"] { color: #ffa996; }
+.forge-result[data-kind="failure"], .forge-history li[data-kind="failure"] { color: #edc38a; }
+.forge-bag { border-top: 1px solid var(--line); padding-top: 12px; }
+.forge-bag .quiet { font-size: 12px; padding: 6px 9px; }
+.forge-bag p, #forge-storage { font-size: 11px; color: var(--muted); margin-top: 8px; line-height: 1.4; }
+.gem-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin-top: 9px; }
+.gem-list div { padding: 6px 3px 5px; text-align: center; color: var(--gem); border: 1px solid #334744; border-radius: 5px; background: #122125; }
+.gem-list div[data-current="true"] { border-color: var(--gem); }
+.gem-list dt { font-size: 11px; white-space: nowrap; }
+.gem-list dd { font-size: 19px; font-weight: 700; color: #dfece8; font-variant-numeric: tabular-nums; }
+.gem-shape { display: block; margin: 3px auto 5px; width: 12px; height: 12px; transform: rotate(45deg); border: 1px solid var(--gem); border-radius: 2px; background: linear-gradient(135deg, var(--gem), #213135); box-shadow: 0 0 8px color-mix(in srgb, var(--gem) 30%, transparent); }
+.forge-footer { margin-top: 14px; }
+.forge-footer .panel { padding: 14px 17px; }
+.forge-rules table { width: 100%; margin-top: 8px; border-collapse: collapse; text-align: left; font-size: 12px; }
+.forge-rules th { color: var(--muted); font-weight: 600; }
+.forge-rules td, .forge-rules th { padding: 4px 6px 4px 0; border-bottom: 1px solid #273939; }
+.forge-rules tr:last-child td { border-bottom: 0; }
+.forge-history .feed { padding: 0; margin: 8px 0 0; max-height: 146px; }
+.forge-history .feed li { font-size: 12px; }
+.forge-history li[data-kind="dismantle"] { color: #9de6d1; }
+:is(#comparison-dialog, #dismantle-dialog) { width: min(calc(100% - 28px), 438px); padding: 20px; border: 1px solid #6b5048; border-radius: 12px; background: #18282b; color: #edf2ef; box-shadow: 0 16px 70px #020a0bc9; }
+:is(#comparison-dialog, #dismantle-dialog)::backdrop { background: #071012bd; }
+#comparison-dialog { width: min(calc(100% - 28px), 572px); border-color: #486b62; }
+.comparison-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.comparison-header h2 { font-size: 22px; letter-spacing: .05em; }
+.comparison-weapons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 12px 0 10px; }
+.comparison-weapons > div { display: grid; gap: 3px; padding: 8px 9px; border: 1px solid #3e5652; border-radius: 6px; background: #1d3232; }
+.comparison-weapons span { color: #b6ccc5; font-size: 11px; }
+.comparison-weapons strong { color: #f3d09d; font-size: 13px; }
+.comparison-preview { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: #c4d8d1; font-size: 12px; }
+.comparison-preview select { padding: 5px 7px; border: 1px solid #506963; border-radius: 5px; background: #152426; color: #e3f3ed; font: inherit; }
+.comparison-preview select:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.comparison-table { width: 100%; border-collapse: collapse; text-align: right; margin-top: 9px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.comparison-table th, .comparison-table td { padding: 6px 5px; border-bottom: 1px solid #384d4c; }
+.comparison-table thead th { color: #a9c4bd; font-size: 11px; white-space: nowrap; }
+.comparison-table :is(th, td):first-child { text-align: left; }
+.comparison-table tbody th { font-weight: 600; }
+.comparison-table td[data-trend="higher"] { color: #9aedd3; }
+.comparison-table td[data-trend="lower"] { color: #ffb6a2; }
+.comparison-table td[data-trend="equal"] { color: #a9c4bd; }
+#comparison-note { margin-top: 10px; color: #b7ccc5; font-size: 11px; line-height: 1.5; }
+#dismantle-title { font-size: 22px; letter-spacing: .05em; }
+.dismantle-items { list-style: none; padding: 0; margin: 12px 0 14px; display: grid; gap: 5px; max-height: 150px; overflow: auto; scrollbar-width: thin; }
+.dismantle-items li { padding: 8px 10px; border: 1px solid #485b57; border-radius: 6px; background: #202f30; }
+.dismantle-items strong { color: #f3d09d; font-size: 14px; }
+.dismantle-items p, #dismantle-impact, #dismantle-update { color: #bdd1cb; margin-top: 4px; font-size: 12px; line-height: 1.45; }
+#dismantle-dialog h3 { margin: 0; color: #e6f0ed; font-size: 13px; }
+.dismantle-gems { display: flex; flex-wrap: wrap; gap: 5px; list-style: none; margin: 7px 0 12px; padding: 0; }
+.dismantle-gems li { padding: 4px 7px; border: 1px solid #53635e; border-radius: 4px; color: var(--gem); background: #122125; font-size: 12px; }
+#dismantle-update { color: #ffcc9a; }
+#dismantle-update:empty { margin-top: 0; }
+.dismantle-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.dismantle-actions .primary { background: #ffc2ac; border-color: #ffd4c4; color: #312019; padding: 7px 15px; font-size: 13px; }
+.dismantle-actions .primary:hover { background: #ffe1d6; }
+.loot-link { display: block; width: fit-content; margin: 10px auto 0; color: #adf2df; font-size: 13px; text-underline-offset: 3px; }
+#overlay-stats { margin: -10px 0 14px; font-size: 12px; color: #c5dbd5; }
+#overlay-loot { margin: -10px 0 17px; font-size: clamp(11px, 1.2vw, 14px); color: #ffdfa6; font-weight: 700; }
+.battle-weapon-stats { font-size: 10px; margin: -2px 0 5px; color: #d8e9e4; text-shadow: 0 1px 4px #000; }
+.feed li[data-tone="critical"] { color: #ffdc8b; }
+.clear-panel p { margin-top: 8px; color: var(--muted); font-size: 12px; }
+.clear-runs { list-style: none; padding: 0; margin-top: 6px; max-height: 125px; overflow: auto; scrollbar-width: thin; }
+.clear-runs li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 3px 6px; border-top: 1px solid var(--line); padding: 6px 0 4px; color: #c2d4cf; font-size: 11px; }
+.clear-weapon-stats { display: block; color: #9db8b1; font-size: 10px; }
+.weapon-card[data-effect="success"] .weapon-art { animation: sharpen .43s ease-out; }
+.weapon-card[data-effect="failure"] .weapon-art { animation: clang .39s ease-out; }
+.weapon-card[data-effect="break"] .weapon-art { animation: shatter .43s ease-out; }
+.weapon-card[data-effect="success"] { animation: glint .48s ease-out; }
+.weapon-card[data-effect="break"] { animation: fracture .48s ease-out; }
+@keyframes sharpen { 35% { transform: scale(1.055); filter: brightness(1.47) drop-shadow(0 0 18px #90f5d6); } }
+@keyframes clang { 25% { transform: translateX(5px) rotate(2deg); } 55% { transform: translateX(-3px) rotate(-1deg); } }
+@keyframes shatter { from { opacity: .9; } 30% { opacity: .8; transform: translate(7px, 4px) rotate(3deg); } to { opacity: .16; } }
+@keyframes glint { 32% { border-color: #b3fce6; box-shadow: inset 0 0 45px #65ceae42; } }
+@keyframes fracture { 32% { border-color: #ffb5a0; box-shadow: inset 0 0 45px #ff795d46; } }
+@media (max-width: 740px) {
+  .forge-layout { grid-template-columns: 1fr; }
+  .weapon-card { min-height: 250px; }
+  .weapon-card::after { width: min(60%, 199px); }
+  .top { row-gap: 10px; }
+  .view-nav { order: 1; }
+}
+@media (max-width: 530px) {
+  .forge-footer { grid-template-columns: 1fr; }
+  .forge-layout, .forge-footer { gap: 10px; }
+  .forge-heading p { font-size: 12px; }
+  .forge-best { padding: 5px; gap: 4px; }
+  .forge-best strong { font-size: 15px; }
+  .forge-action, .weapon-card { padding: 13px; }
+  .equipment-actions .quiet { min-height: 34px; padding: 5px 8px; }
+  .equipment-controls select, .equipment-filter { min-height: 34px; }
+  #comparison-dialog { padding: 14px; }
+  .comparison-table { font-size: 12px; }
+  .comparison-table th, .comparison-table td { padding-inline: 3px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .weapon-card[data-effect], .weapon-card[data-effect] .weapon-art { animation: none; }
+}
