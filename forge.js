@@ -5,7 +5,6 @@
   const battleView = element('battle-view');
   const forgeView = element('forge-view');
   const rollButton = element('forge-roll');
-  const supplyButton = element('forge-supplies');
   const card = element('weapon-card');
   const result = element('forge-result');
   const risk = element('forge-risk');
@@ -267,8 +266,6 @@
     element('weapon-bonus').textContent = target ? `精鍊傷害 +${model.bonus(level)}%` : '';
     card.dataset.tier = !target ? 'empty' : level >= 10 ? '4' : level >= 7 ? '3' : '1';
     const rule = renderRefineOffer(target);
-    supplyButton.hidden=window.sangoGenerals?.isTestMode?.()===false;
-    supplyButton.textContent = state.weapons.length ? '領取試煉補給' : '領取新戰刀與補給';
 
     for (const [gem, { cell, count }] of Object.entries(gemCounters)) {
       count.textContent = gems[gem];
@@ -421,14 +418,6 @@
     if(outcome.attempts){save();window.sangoGenerals?.recordMission?.('refine',outcome.attempts);}
     render();announce(outcome);window.sangoBattlePreview?.();
   });
-  supplyButton.addEventListener('click', () => {
-    if(window.sangoGenerals?.isTestMode?.()===false)return;
-    load();
-    const outcome = model.restock(state);
-    save();
-    render();
-    announce(outcome);
-  });
 
   function showDismantle(quote, batch, changed = false) {
     const { weapons, totals, equippedId } = quote;
@@ -571,6 +560,14 @@
     treasureSummon(n){load();const result=model.gear.summonTreasure(state,n,Math.random);if(result){save();render();}return result;},
     treasureRefill(){if(window.sangoGenerals?.isTestMode?.()===false)return false;load();state.treasureTickets+=10;save();render();return true;},
     refresh(){load();render();},
+    testGems(){
+      if(!window.sangoGenerals?.isTestMode?.())return false;
+      load();
+      model.restockGems(state);
+      save();
+      render();
+      return {...state.gems};
+    },
     testWeapons(){if(!window.sangoGenerals?.isTestMode?.())return false;load();state.gearTickets+=10;const result=model.gear.summonGear(state,10,Math.random,window.sangoGenerals?.perksState?.().lifetime);save();if(result)window.sangoGenerals?.recordMission?.('gear',result.length);render();return result;},
     gearRefill(){if(window.sangoGenerals?.isTestMode?.()===false)return;load();state.gearTickets+=10;save();render();},
     gearEquip(who,id){

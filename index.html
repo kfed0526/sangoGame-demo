@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="mobile.css?v=4cd765e76926">
   <link rel="stylesheet" href="handheld.css?v=0aed939981e7">
   <link rel="stylesheet" href="reign.css?v=b08a4140979b">
+  <link rel="stylesheet" href="guide.css?v=88680a5f2cd4">
   <script defer src="install.js?v=ade8a3c840f3"></script>
   <script defer src="login.js?v=223955331c14"></script>
   <template id="game-scripts">
@@ -30,7 +31,7 @@
   <script defer src="bonds-model.js?v=9627875ec961"></script>
   <script defer src="combat.js?v=20835072d3e4"></script>
   <script defer src="gear-model.js?v=d823f95ce194"></script>
-  <script defer src="refinement.js?v=cf4e6340834d"></script>
+  <script defer src="refinement.js?v=eb2643697871"></script>
   <script defer src="research-model.js?v=01b352674bf6"></script>
   <script defer src="mission-model.js?v=a6804b52bfaf"></script>
   <script defer src="palace-model.js?v=2e890af3e2c6"></script>
@@ -41,13 +42,14 @@
   <script defer src="expedition-model.js?v=06e11dfee5ff"></script>
   <script defer src="travel-model.js?v=100c409669ac"></script>
   <script defer src="generals-model.js?v=351866154409"></script>
-  <script defer src="game.js?v=fa55ceef5cbe"></script>
+  <script defer src="guide.js?v=1ae04d8bdd06"></script>
+  <script defer src="game.js?v=bfadcde5efd7"></script>
   <script defer src="generals.js?v=44c439ba4c51"></script>
   <script defer src="campaign.js?v=6b9a7832ac97"></script>
   <script defer src="gear.js?v=431b2fe60527"></script>
-  <script defer src="navigation.js?v=5b8c6d5cfb77"></script>
+  <script defer src="navigation.js?v=7d5f67d6b6d7"></script>
   <script defer src="mobile.js?v=059b877a6803"></script>
-  <script defer src="forge.js?v=24409a0e6dc2"></script>
+  <script defer src="forge.js?v=b3c023427b9a"></script>
   <script defer src="city-map.js?v=56034fd3c55e"></script>
   <script defer src="town-life.js?v=e2446c441526"></script>
   <script defer src="city.js?v=e2bd73eb4b55"></script>
@@ -56,7 +58,7 @@
   <script defer src="troops.js?v=8b62fd82d9f0"></script>
   <script defer src="world.js?v=4d93be87b4a3"></script>
   <script defer src="shop.js?v=73300fb11466"></script>
-  <script defer src="settings.js?v=0c78e26a16fb"></script>
+  <script defer src="settings.js?v=67db51b5e263"></script>
   <script defer src="backup.js?v=b4915ffc95f2"></script>
   <script defer src="reign.js?v=bc197583b26b"></script>
   <script defer src="research.js?v=89d4a4736a56"></script>
@@ -129,7 +131,7 @@
         <a id="battle-link" href="#battle" aria-current="page">戰場</a>
         <a id="settings-link" href="#settings">設定</a>
         <a id="shop-link" href="#shop">商城 <span id="vip-badge">VIP 0</span> ◆ <span id="diamond-balance">1000</span></a>
-        <a id="forge-link" href="#forge">精鍊工坊</a>
+        <span id="forge-link" hidden></span>
       </nav>
       <div class="toolbar">
         <button id="sound" class="quiet" type="button" aria-pressed="true">音效開啟</button>
@@ -344,7 +346,7 @@
       </div>
 <div id="gear-management-toolbar" class="gear-panel gear-management-toolbar" hidden><div class="general-picker-controls"><label class="general-picker-filter">品質 <select id="gear-owner-quality"><option value="all">全部品質</option><option value="orange">橘色</option><option value="gold">金色</option><option value="purple">紫色</option><option value="blue">藍色</option></select></label><label for="gear-owner" class="gear-select-label">武將 <select id="gear-owner"></select></label></div><span id="gear-current-owner"></span><p id="gear-notice" class="gear-notice" role="status"></p></div>
       <div class="gear-page" id="gear-equip-tabpanel" role="tabpanel" aria-labelledby="gear-tab-equip" hidden>
-      <div class="gear-page-heading"><p>每位武將可獨立穿戴六個部位（含寶物），裝備能力與精鍊會在下一場戰鬥生效。</p><a href="#forge" class="library-link">舊戰刀工坊 →</a></div>
+      <div class="gear-page-heading"><p>每位武將可獨立穿戴六個部位（含寶物），裝備能力與精鍊會在下一場戰鬥生效。</p></div>
       <div class="gear-owner-layout">
         <section class="gear-panel" aria-labelledby="gear-owner-heading">
           <div class="gear-panel-heading"><h3 id="gear-owner-heading">武將穿戴</h3></div>
@@ -372,7 +374,7 @@
           <div class="refine-batch"><h4>一鍵精煉</h4><label for="gear-batch-target">目標精煉等級 <select id="gear-batch-target" disabled></select></label><div class="gear-scrolls"><label><input id="gear-batch-protection" type="checkbox" checked> 自動使用防爆符</label><label><input id="gear-batch-luck" type="checkbox"> 自動使用幸運符</label></div><button id="gear-batch-button" class="gear-action" type="button" disabled>一鍵精煉</button><small>逐階精煉，最多 100 次；缺材料或指定符文不足時停止。</small></div>
           <div id="gear-star-panel" class="refine-batch gear-star-panel"><h4>裝備升星</h4><div id="gear-star-progress" class="gear-star-progress" aria-label="裝備星級"></div><p id="gear-star-info" class="gear-hint">請選擇裝備。</p><button id="gear-star-button" class="gear-action" type="button" disabled>升星</button><p id="gear-star-result" class="gear-notice" role="status"></p></div>
           <p id="gear-refine-result" class="gear-notice" role="status"></p>
-          <p class="gear-hint">共用原工坊的寶石、保護卷與幸運卷。精煉最高 +12；高階失敗可能降級或損毀。</p>
+          <p class="gear-hint">精煉最高 +12；高階失敗可能降級或損毀。</p>
         </section>
 </div>
     </section>
@@ -415,6 +417,7 @@
     </section>
     <section id="settings-view" class="recruit shop-page" aria-labelledby="settings-heading" hidden>
       <div class="shop-heading"><div><h2 id="settings-heading" tabindex="-1">遊戲設定</h2></div></div>
+      <button id="guide-replay" type="button" class="city-primary">重看新手引導</button>
       <div class="settings-tabs" role="tablist" aria-label="遊戲設定">
         <button type="button" role="tab" id="settings-tab-session" aria-controls="settings-session" aria-selected="true">帳號與伺服器</button>
         <button type="button" role="tab" id="settings-tab-create" aria-controls="settings-create" aria-selected="false" tabindex="-1" hidden>建立帳號</button>
@@ -456,7 +459,7 @@
       </section>
       <div id="settings-test" role="tabpanel" aria-labelledby="settings-tab-test" hidden>
       <article class="shop-item"><h4>測試模式</h4><p id="test-status"></p><button type="button" id="test-toggle" class="city-primary"></button></article>
-      <div id="test-controls" class="shop-grid"><article class="shop-item"><h4>VIP 測試</h4><button id="test-vip" class="city-primary" type="button">增加 1,000 VIP 經驗</button></article><article class="shop-item"><h4>城池資源補給</h4><p>糧草、銀兩各 +1,000；兵書 +100。</p><button id="test-resources" class="city-primary" type="button">免費領取資源</button></article><article class="shop-item"><h4>鑽石補給</h4><button id="test-diamonds" class="city-primary" type="button">免費領取 1,000 鑽石</button></article><article class="shop-item"><h4>武將補給</h4><button id="test-generals" class="city-primary" type="button">免費招募 10 次</button></article><article class="shop-item"><h4>裝備補給</h4><button id="test-weapons" class="city-primary" type="button">免費抽裝備 10 次</button></article><article class="shop-item"><h4>精煉符</h4><p>於精煉介面直接勾選幸運符與防爆符，不消耗庫存；仍依原有精煉規則。</p><a href="#generals-equip" class="library-link">前往裝備精煉 →</a></article></div><p id="test-notice" class="city-notice" role="status"></p>
+      <div id="test-controls" class="shop-grid"><article class="shop-item"><h4>VIP 測試</h4><button id="test-vip" class="city-primary" type="button">增加 1,000 VIP 經驗</button></article><article class="shop-item"><h4>城池資源補給</h4><p>糧草、銀兩各 +1,000；兵書 +100。</p><button id="test-resources" class="city-primary" type="button">免費領取資源</button></article><article class="shop-item"><h4>鑽石補給</h4><button id="test-diamonds" class="city-primary" type="button">免費領取 1,000 鑽石</button></article><article class="shop-item"><h4>武將補給</h4><button id="test-generals" class="city-primary" type="button">免費招募 10 次</button></article><article class="shop-item"><h4>裝備補給</h4><button id="test-weapons" class="city-primary" type="button">免費抽裝備 10 次</button></article><article class="shop-item"><h4>精煉寶石補給</h4><p id="test-gem-list"></p><button type="button" id="test-gems" class="city-primary">免費領取寶石</button><p id="test-gem-result" role="status"></p></article><article class="shop-item"><h4>精煉符</h4><p>於精煉介面直接勾選幸運符與防爆符，不消耗庫存；仍依原有精煉規則。</p><a href="#generals-equip" class="library-link">前往裝備精煉 →</a></article></div><p id="test-notice" class="city-notice" role="status"></p>
       </div>
     </section>
     <section id="shop-view" class="recruit shop-page" aria-labelledby="shop-heading" hidden>
@@ -513,7 +516,7 @@
               <a id="world-result-link" href="#world" class="library-link" hidden>返回天下地圖 →</a>
               <p id="overlay-stats" hidden></p>
               <button id="start" class="primary" type="button" disabled>開始挑戰 <span aria-hidden="true">→</span></button>
-              <a id="loot-link" class="loot-link" href="#forge" hidden>查看裝備背包</a>
+              <a id="loot-link" class="loot-link" href="#generals-bag" hidden>查看裝備背包</a>
               <a id="next-chapter-link" class="loot-link" href="#battle" hidden>挑戰下一章 →</a>
             </div>
           </div>
@@ -631,7 +634,7 @@
           <div class="refine-batch"><h4>一鍵精鍊</h4><label for="forge-batch-target">目標精鍊等級 <select id="forge-batch-target" disabled></select></label><div class="gear-scrolls"><label><input id="forge-batch-protection" type="checkbox" checked> 自動使用防爆符</label><label><input id="forge-batch-luck" type="checkbox"> 自動使用幸運符</label></div><button id="forge-batch-button" class="primary forge-roll" type="button" disabled>一鍵精鍊</button><small>逐階精鍊，最多 100 次；缺材料或指定符文不足時停止。</small></div>
           <p id="forge-result" class="forge-result" role="status" aria-live="polite">選擇精鍊，即可開始衝裝。</p>
           <div class="forge-bag">
-            <div class="forge-bag-header"><h3>材料袋</h3><button class="quiet" id="forge-supplies" type="button">領取試煉補給</button></div>
+            <div class="forge-bag-header"><h3>材料袋</h3></div>
             <dl class="gem-list" id="gem-list"></dl>
             <p id="drop-rules"></p>
           </div>
@@ -687,6 +690,21 @@
         <button class="primary" id="dismantle-confirm" type="submit">確認分解</button>
       </div>
     </form>
+  </dialog>
+  <dialog id="guide" aria-labelledby="guide-title" aria-describedby="guide-copy">
+    <div id="guide-ring" aria-hidden="true"></div>
+    <article>
+      <header><span id="guide-face" aria-hidden="true"></span>
+        <div aria-live="polite"><small id="guide-step"></small><h2 id="guide-title"></h2></div>
+        <button id="guide-skip" type="button">跳過</button>
+      </header>
+      <p id="guide-copy"></p>
+      <footer>
+        <button id="guide-prev" type="button">上一步</button>
+        <button id="guide-go" type="button"></button>
+        <button id="guide-next" type="button">下一步</button>
+      </footer>
+    </article>
   </dialog>
   <dialog id="reign" aria-labelledby="reign-title">
     <header class="reign-hero">

@@ -16,6 +16,7 @@
   });
   function resolve(hash){
     let key=String(hash??'').replace(/^#/,'');
+    if(key==='forge')key='generals-equip';
     if(key==='gear')key='generals-equip'; // Previously bookmarked equipment page.
     for(const [page,tabs] of Object.entries(groups))if(tabs.some(tab=>tab.hash===key))return {page,hash:key};
     return pages.includes(key)?{page:key,hash:key}:{page:'summon',hash:'summon'};

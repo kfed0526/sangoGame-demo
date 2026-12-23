@@ -150,7 +150,8 @@ function onBattleEvent(event) {
       if(earnedMerits.length){hud['overlay-loot'].textContent+='　軍功：'+earnedMerits.map(x=>(attempt.members.find(m=>m.id===x.id)?.name??x.id)+' +'+x.gain).join('、');hud['overlay-loot'].hidden=false;}
       hud['overlay-stats'].textContent='破甲 '+stats.break+' 次　追擊 '+stats.follow+' 次　打斷 '+stats.interrupt+' 次　特技 '+stats.special+' 次　專武技 '+(stats.exclusive??0)+' 次';
       hud['overlay-stats'].hidden=false;hud['loot-link'].hidden=!reward&&!equipmentReward;
-      hud['loot-link'].href=equipmentReward?'#generals-bag':'#forge';
+      hud['loot-link'].href=equipmentReward?'#generals-bag':'#generals-equip';
+      hud['loot-link'].textContent=equipmentReward?'查看裝備背包':'前往裝備精煉';
       if(!hud['battle-view'].hidden)hud.start.focus({preventScroll:true});
     });
   }

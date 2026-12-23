@@ -48,9 +48,14 @@
     $('test-toggle').textContent=enabled?'關閉測試模式':'開啟測試模式';
     $('test-toggle').setAttribute('aria-pressed',String(enabled));
     $('test-controls').hidden=!enabled;
-    for(const id of ['test-resources','test-diamonds','test-generals','test-weapons','test-vip'])$(id).disabled=!enabled;
+    for(const id of ['test-resources','test-diamonds','test-generals','test-weapons','test-gems','test-vip'])$(id).disabled=!enabled;
   }
   $('test-toggle').addEventListener('click',()=>{api.setTestMode(!api.isTestMode());$('test-notice').textContent='設定已儲存。';});
+  $('test-gem-list').textContent=Object.entries(TideRefinement.supplies).map(([id,n])=>TideRefinement.gems[id]+' +'+n).join('、');
+  $('test-gems').onclick=()=>{
+    const gems=window.tideForge.testGems();
+    if(gems)$('test-gem-result').textContent='已領取，目前持有 '+Object.entries(gems).map(([id,n])=>TideRefinement.gems[id]+' '+n).join('、')+'。';
+  };
   $('test-vip').addEventListener('click',()=>{if(api.testVip())$('test-notice').textContent='VIP 經驗 +1,000。';});
   $('test-resources').addEventListener('click',()=>{if(api.testResources())$('test-notice').textContent='已補給糧草、銀兩及兵書。';});
   $('test-diamonds').addEventListener('click',()=>{if(api.testDiamonds())$('test-notice').textContent='已補給 1,000 鑽石。';});

@@ -300,7 +300,7 @@
     const loot=record(state,'reward','城池打造：'+gear.label(item)+'，水晶 +'+crystals+'。');
     return {item,crystals,loot};
   }
-  const api = { cityCraft, gear, refineGear, batchRefine,batchLimit, campaignLoot, expeditionLoot, gems, scrollNames, luckBoost, protectedLevel, grade, bonus, weaponName, itemNumber, weaponLabel, statsLabel,
+  const api = { supplies, restockGems:state=>addMaterials(state.gems,supplies,gems), cityCraft, gear, refineGear, batchRefine,batchLimit, campaignLoot, expeditionLoot, gems, scrollNames, luckBoost, protectedLevel, grade, bonus, weaponName, itemNumber, weaponLabel, statsLabel,
     battleProfile, dropStats, standardStats, maxLevel, findWeapon, nextRule, refinementQuote, failureText,
     fresh, restore, roll, restock, clearBoss, dismantleQuote, dismantle };
   if (typeof module === 'object') module.exports = api;
