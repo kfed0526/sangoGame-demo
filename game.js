@@ -89,6 +89,8 @@ function onBattleEvent(event) {
     const attempt=battle,weapon=battleWeapon,won=event.type==='victory';
     const chapter=attempt.chapter??null,participants=attempt.members.filter(m=>!m.trial).map(m=>m.id);
     const campaignReward=won&&chapter&&!chapter.mode?window.sangoGenerals?.rewardChapter(chapter.id,attempt.time,participants):null;
+    if(campaignReward&&participants.length&&chapter.id===window.SangoCampaign.chapters[0].id)
+      window.sangoGuide?.firstChapterWon();
     const worldReward=chapter?.mode==='territory'?window.sangoGenerals?.worldFinish?.(chapter,won):null;
     const sideReward=won&&chapter?.mode&&chapter.mode!=='territory'?window.sangoGenerals?.rewardChallenge?.(chapter,attempt.members.find(m=>!m.trial)?.id,participants):null;
     const reward=won&&!chapter?window.tideForge?.reward({time:attempt.time,weapon,loadoutLabel:attempt.initialWeaponLabel}):null;
@@ -188,6 +190,10 @@ window.selectCampaignChapter=id=>{
   if(id!==null&&(!chapter||!window.SangoCampaign.unlocked(window.sangoGenerals?.campaignProgress()??window.SangoCampaign.initial(),id)))return false;
   return selectEncounter(chapter);
 };
+window.sangoGuideBattle=()=>({
+  first:selectedChapter?.id===window.SangoCampaign.chapters[0].id&&!selectedChapter.mode,
+  mode
+});
 window.selectSideChallenge=id=>{
   const chapter=window.SangoCampaign.getChallenge(window.sangoGenerals?.campaignProgress()??window.SangoCampaign.initial(),id);
   if(!chapter?.open||(chapter.reward.fragments&&!window.sangoGenerals?.team().some(m=>!m.trial)))return false;

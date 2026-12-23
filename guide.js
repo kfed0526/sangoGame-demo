@@ -1,96 +1,131 @@
 (()=>{
   'use strict';
   const $=id=>document.getElementById('guide-'+id);
-  const shell=document.getElementById('game-shell'),dialog=document.getElementById('guide');
+  const shell=document.getElementById('game-shell'),panel=document.getElementById('guide');
   const suffix=window.sangoSaveSuffix||'',key='sango.guide.v1'+suffix;
-  // Read before generals.js creates the first save for this profile.
-  let start=false;
+  const progress=()=>window.sangoGenerals.guideProgress();
+  let active=false,won=false,last='',target=null,frame;
+  // This script runs before generals.js creates a new profile.
+  let saved=null;
   try{
-    start=localStorage.getItem(key)==='pending'||(!localStorage.getItem(key)&&!localStorage.getItem('sango.generals.v1'+suffix));
-    if(start)localStorage.setItem(key,'pending');
-  }catch{/* The guide remains available through Settings. */}
-  const steps=[
-    ['city','#city-collect','主公，先安頓新野','城中會持續產出糧草、銀兩與兵書，最多累積 8 小時。等有了收成，點「收取資源」就能入庫。','看主城'],
-    ['summon','#summon-one','招募第一位武將','點「招募 1 次」會花費一枚招募令。建議先招一位武將助陣，這段引導不會扣除招募令。','去招募'],
-    ['generals','#formation-title','排好出戰順序','在武將管理選擇已招募的武將，最多三位上陣。前陣倒下，下一位接替。還沒招到人也能先試用趙雲。','去布陣'],
-    ['campaign','#campaign-grid .campaign-challenge','挑戰首場戰役','在第一章點「開始征戰」，擊退所有波次就能解鎖下一章。每次進場會回滿生命，波次之間則要留意血量。','看主線'],
-    ['city','#reign-open','回朝批閱奏摺','每日有三份奏摺。聽過眾將進言再批示，明日便能在帝御實錄查看成效。想再聽一次，可到設定重看新手引導。','去早朝']
-  ];
-  let index=0,origin,frame;
-  function route(hash){
-    if(location.hash===hash)return;
-    const oldURL=location.href;
-    history.replaceState(history.state,'',hash||location.pathname+location.search);
-    window.dispatchEvent(new HashChangeEvent('hashchange',{oldURL,newURL:location.href}));
+    saved=localStorage.getItem(key);
+    if(!saved&&!localStorage.getItem('sango.generals.v1'+suffix)){
+      saved='pending';
+      localStorage.setItem(key,saved);
+    }
+  }catch{/* Settings still allows a manual start. */}
+  function remember(value){
+    try{localStorage.setItem(key,value);}catch{}
   }
-  function position(){
-    if(!dialog.open)return;
-    const target=document.querySelector(steps[index][1]),ring=$('ring');
-    const panel=dialog.querySelector('article');
-    ring.hidden=!target?.getClientRects().length||panel.offsetHeight>innerHeight*.68;
-    if(ring.hidden)return;
-    const box=target.getBoundingClientRect();
-    const space=panel.getBoundingClientRect().top;
-    const height=Math.min(box.height,space*.45);
-    const top=box.top+(box.height-height)/2;
-    if(top<12||top+height>space-12)window.scrollBy({top:top+(height-space)/2,behavior:'instant'});
+  function stop(){
+    active=false;
+    target?.classList.remove('guide-target');
+    target=null;
+    panel.hidden=true;
+    remember('done');
+  }
+  function locate(){
+    if(!target?.isConnected||panel.hidden)return;
     const rect=target.getBoundingClientRect();
-    const y=rect.top+(rect.height-height)/2;
-    ring.hidden=y<0||y+height>space;
-    Object.assign(ring.style,{top:y-4+'px',left:rect.left-4+'px',width:rect.width+8+'px',height:height+8+'px'});
+    const limit=panel.getBoundingClientRect().top;
+    const bar=document.getElementById('capital-bar');
+    const top=['fixed','sticky'].includes(getComputedStyle(bar).position)?bar.getBoundingClientRect().bottom:0;
+    const desired=top+(limit-top-rect.height)/2;
+    if(rect.top<top+8||rect.bottom>limit-8)
+      window.scrollBy({top:rect.top-desired,behavior:'instant'});
   }
-  function layout(){
+  function locateSoon(){
     cancelAnimationFrame(frame);
-    frame=requestAnimationFrame(position);
+    frame=requestAnimationFrame(()=>requestAnimationFrame(locate));
   }
-  function show(i){
-    index=i;
-    const [page,,title,copy,action]=steps[i];
-    route('#'+page);
-    if(page==='city')document.getElementById('city-tab-main').click();
-    $('step').textContent='諸葛亮 · 新手引導　'+(i+1)+' / '+steps.length;
+  function point(selector){
+    const next=selector?document.querySelector(selector):null;
+    if(next===target)return;
+    target?.classList.remove('guide-target');
+    target=next;
+    target?.classList.add('guide-target');
+  }
+  function show(step,title,copy,action,callback,selector){
+    const signature=[step,title,copy,action,selector].join('|');
+    panel.hidden=false;
+    point(selector);
+    if(last===signature)return;
+    last=signature;
+    $('step').textContent='諸葛亮 · '+step;
     $('title').textContent=title;
     $('copy').textContent=copy;
-    $('prev').disabled=i===0;
     $('go').textContent=action;
-    $('next').textContent=i===steps.length-1?'完成':'下一步';
-    $('next').focus({preventScroll:true});
-    $('ring').hidden=true;
-    layout();
+    $('go').onclick=callback;
+    locateSoon();
   }
-  function open(){
-    if(dialog.open)return;
-    origin={hash:location.hash,y:scrollY};
-    dialog.showModal();
-    show(0);
+  function go(page){
+    if(location.hash==='#'+page){locateSoon();return;}
+    location.hash=page;
   }
-  function finish(go=false){
-    try{localStorage.setItem(key,'done');}catch{}
-    dialog.close();
-    if(go==='external')return;
-    if(!go){
-      route(origin.hash);
-      requestAnimationFrame(()=>window.scrollTo(0,origin.y));
-    }else{
-      const target=document.querySelector(steps[index][1]);
-      target?.scrollIntoView({block:'center',behavior:'instant'});
-      if(index===steps.length-1)target?.click();
+  function task(step,title,copy,label,page,selector){
+    const here=window.SangoNavigation.resolve(location.hash).hash===page;
+    show(step,title,copy,here?'定位操作位置':label,()=>go(page),here?selector:null);
+  }
+  function refresh(){
+    if(!active)return;
+    const p=progress(),battle=window.sangoGuideBattle();
+    const inBattle=location.hash==='#battle';
+    if(inBattle&&battle.mode==='fight'){
+      panel.hidden=true;point(null);last='';return;
     }
+    if(won&&p.wins){
+      show('三項完成','黃巾之亂，告捷！','主公已招募武將、排兵布陣並贏得首戰。接下來可回主城，聽聽百官的建議。','回朝看奏摺',()=>{
+        stop();
+        go('city');
+        document.getElementById('city-tab-main').click();
+        document.getElementById('reign-open').click();
+      });
+      return;
+    }
+    if(!p.hasHero){
+      if(!p.tickets){
+        task('一 / 三','先取得招募令','目前沒有招募令。可先到任務查看可領取的獎勵，再回來招募。','查看任務','missions','#missions-heading');
+        return;
+      }
+      task('一 / 三','招募第一位武將','在招募頁點「招募 1 次」，會消耗 1 枚招募令。抽到武將後，我再帶您布陣。','前往招募','summon','#summon-one');
+      return;
+    }
+    if(!p.deployed){
+      task('二 / 三','已有武將，請點將','點主將下方的「未配置」，選一位武將上陣。已有武將可直接使用，不必重抽。','前往布陣','generals','#formation-slot-0');
+      return;
+    }
+    if(inBattle&&battle.first){
+      const retry=battle.mode==='ended';
+      show('三 / 三',retry?'再整旗鼓，重戰黃巾':'擊破兩波敵軍',
+        '用「裂甲」破防，再接「龍膽斬」。敵將蓄力怒斬時，用「震擊」打斷。勝利才算完成。',
+        '定位開戰按鈕',locateSoon,'#start');
+      return;
+    }
+    task('三 / 三',p.deployed+'已上陣',p.wins?'這次重溫第一章，請點「再次挑戰」。原有進度會保留。':'到主線第一章「黃巾之亂」，點「開始征戰」。打贏兩波敵軍才能完成。','前往第一章','campaign','#campaign-grid .campaign-challenge');
   }
-  $('replay').onclick=open;
-  $('skip').onclick=()=>finish();
-  $('prev').onclick=()=>show(index-1);
-  $('next').onclick=()=>index===steps.length-1?finish():show(index+1);
-  $('go').onclick=()=>finish(true);
-  dialog.oncancel=e=>{e.preventDefault();finish();};
-  window.addEventListener('resize',layout);
-  window.addEventListener('hashchange',()=>{if(dialog.open&&location.hash!=='#'+steps[index][0])finish('external');});
+  function start(completed=false){
+    active=true;
+    won=completed;
+    last='';
+    remember(won?'victory':'active');
+    refresh();
+  }
+  $('skip').onclick=stop;
+  $('replay').onclick=()=>start();
   const model=window.SangoGenerals;
   model.decoratePortrait($('face'),model.cards.find(c=>c.id==='zhuge-liang'));
+  window.sangoGuide={refresh,firstChapterWon(){
+    if(active)start(true);
+  }};
   const ready=new MutationObserver(()=>{
     if(shell.inert||shell.hidden)return;
     ready.disconnect();
-    if(start)open();
+    if(saved==='pending'||saved==='active')start();
+    else if(saved==='victory')start(true);
   });
   ready.observe(shell,{attributes:true,attributeFilter:['inert','hidden']});
+  window.addEventListener('hashchange',()=>{last='';refresh();});
+  window.addEventListener('resize',locateSoon);
+  // Start, pause and defeat change the battle overlay independently of the roster.
+  new MutationObserver(refresh).observe(document.getElementById('overlay'),{attributes:true,attributeFilter:['hidden']});
 })();

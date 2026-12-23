@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="mobile.css?v=4cd765e76926">
   <link rel="stylesheet" href="handheld.css?v=0aed939981e7">
   <link rel="stylesheet" href="reign.css?v=b08a4140979b">
-  <link rel="stylesheet" href="guide.css?v=88680a5f2cd4">
+  <link rel="stylesheet" href="guide.css?v=17e0b486a29f">
   <script defer src="install.js?v=ade8a3c840f3"></script>
   <script defer src="login.js?v=223955331c14"></script>
   <template id="game-scripts">
@@ -42,9 +42,9 @@
   <script defer src="expedition-model.js?v=06e11dfee5ff"></script>
   <script defer src="travel-model.js?v=100c409669ac"></script>
   <script defer src="generals-model.js?v=351866154409"></script>
-  <script defer src="guide.js?v=1ae04d8bdd06"></script>
-  <script defer src="game.js?v=bfadcde5efd7"></script>
-  <script defer src="generals.js?v=44c439ba4c51"></script>
+  <script defer src="guide.js?v=59a494e1c636"></script>
+  <script defer src="game.js?v=495d9548e124"></script>
+  <script defer src="generals.js?v=9199cf5ab86c"></script>
   <script defer src="campaign.js?v=6b9a7832ac97"></script>
   <script defer src="gear.js?v=431b2fe60527"></script>
   <script defer src="navigation.js?v=7d5f67d6b6d7"></script>
@@ -691,21 +691,18 @@
       </div>
     </form>
   </dialog>
-  <dialog id="guide" aria-labelledby="guide-title" aria-describedby="guide-copy">
-    <div id="guide-ring" aria-hidden="true"></div>
+  <aside id="guide" hidden aria-labelledby="guide-title" aria-describedby="guide-copy">
     <article>
       <header><span id="guide-face" aria-hidden="true"></span>
         <div aria-live="polite"><small id="guide-step"></small><h2 id="guide-title"></h2></div>
-        <button id="guide-skip" type="button">跳過</button>
+        <button id="guide-skip" type="button">結束引導</button>
       </header>
       <p id="guide-copy"></p>
       <footer>
-        <button id="guide-prev" type="button">上一步</button>
-        <button id="guide-go" type="button"></button>
-        <button id="guide-next" type="button">下一步</button>
+        <button id="guide-go" type="button">前往招募</button>
       </footer>
     </article>
-  </dialog>
+  </aside>
   <dialog id="reign" aria-labelledby="reign-title">
     <header class="reign-hero">
       <div><small id="reign-day"></small><h2 id="reign-title">太極殿</h2></div>
