@@ -1,0 +1,52 @@
+.reign-entry,#reign-nav,.reign-options,.reign-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.reign-entry{grid-template-columns:1.45fr 1fr 1fr;order:-3;margin:8px 0}
+.reign-entry button,#reign button,#reign select{font:inherit;cursor:pointer;background:#37241b;color:#ffe5ab;border:1px solid #977049;border-radius:7px;min-height:44px;padding:7px}
+.reign-entry #reign-open,#reign button[aria-pressed=true],#reign .reign-seal{background:linear-gradient(#963d29,#612219);border-color:#e8bc77;color:#fff0c8;box-shadow:inset 0 0 0 2px #390e0866}
+#reign-count{font-size:12px;padding:2px 5px;background:#ffdc98;color:#571c11;border-radius:5px;white-space:nowrap}
+body:has(#reign[open]){overflow:hidden}
+#reign{box-sizing:border-box;width:min(870px,96vw);height:min(885px,94dvh);margin:auto;padding:0;background:#201711;color:#f7e7c8;border:1px solid #c99b5a;border-radius:14px;overflow:hidden;font-size:16px;line-height:1.5;color-scheme:dark}
+#reign[open]{display:flex;flex-direction:column}
+#reign::backdrop{background:#090500ce}
+#reign button{-webkit-tap-highlight-color:transparent}
+#reign button:disabled{opacity:.59;cursor:default}
+#reign button:enabled:hover,.reign-entry button:hover{border-color:#ffdd8d;filter:brightness(1.15)}
+.reign-hero{display:grid;grid-template-columns:1fr 46px;align-items:center;background:linear-gradient(90deg,#1e100af5,transparent 95%),url(art/court-hall.png) center 44%/cover;padding:12px 22px;border-bottom:1px solid #ad8750}
+#reign h2,#reign h3{margin:0;font-family:"Noto Serif TC","PMingLiU",serif}
+#reign h2{letter-spacing:.2em;font-size:28px;color:#ffe3a2}
+#reign-meters{grid-column:1/-1;text-shadow:1px 1px 3px black}
+#reign #reign-close{font-size:23px;line-height:1;border-radius:50%}
+#reign-nav{padding:9px 16px;background:#150d09}
+#reign-notice:not(:empty){color:#ffdc98;padding:6px 16px}
+#reign-content{overflow:auto;overscroll-behavior:contain;flex:1;min-height:0;padding:14px 22px 30px}
+#reign p{margin:4px 0;line-height:1.55}
+#reign small,#reign .reign-hint{display:block;color:#d1b995;font-size:14px}
+#reign .reign-hint{margin:10px 0}
+#reign .reign-paper{background:linear-gradient(105deg,#e5c490,#fff0ce,#e7c990);color:#391e10;padding:13px 20px;margin:12px 0;outline:1px solid #9a6b39;outline-offset:-5px}
+#reign .reign-paper small{float:right;color:#84421b}
+#reign .reign-paper h3{font-size:22px;letter-spacing:.1em;color:#741e11}
+.reign-advice,.reign-profile{margin:12px 0}
+.reign-advice article,.reign-profile{display:flex;gap:13px;align-items:center;padding:9px 0;border-bottom:1px solid #78543177}
+.reign-face{flex:none;width:48px;aspect-ratio:3/4;border:1px solid #d3a664;border-radius:6px;background:var(--portrait-url) var(--px) var(--py)/var(--portrait-size) no-repeat}
+.reign-profile .reign-face{width:90px}
+#reign strong,.reign-line h3{color:#ffda90}
+#reign .reign-choices button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.reign-choices span{font-size:14px}
+#reign .reign-seal{display:block;width:min(360px,100%);margin:14px auto;font-weight:bold;letter-spacing:.08em}
+.reign-result,.reign-line{padding:10px 16px;margin:12px 0;background:#302117;border-left:3px solid #bd8a48}
+.reign-filters{display:flex;gap:10px}
+#reign select{max-width:100%;flex:1;min-width:0}
+@media(max-width:650px){
+ .reign-entry,#reign-nav,.reign-options,.reign-choices{gap:5px}
+ .reign-entry button{padding:4px;font-size:14px}
+ #reign{width:100%;height:100dvh;max-height:100dvh;max-width:100vw;border:0;border-radius:0;font-size:15px}
+ .reign-hero{padding:calc(6px + env(safe-area-inset-top)) 14px 6px}
+ #reign h2{font-size:22px}
+ #reign-nav{padding:6px 10px}
+ #reign-content{padding:8px 12px calc(20px + env(safe-area-inset-bottom))}
+ #reign .reign-paper{padding:12px 15px}
+ .reign-advice article{gap:9px}
+ .reign-choices{grid-template-columns:1fr}
+ #reign .reign-choices button{display:grid;grid-template-columns:1fr 1.25fr;text-align:left;padding:9px}
+ .reign-choices small{grid-column:1/-1}
+ #reign small,#reign .reign-hint{font-size:13px}
+}

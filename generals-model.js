@@ -10,6 +10,7 @@
   const nobilityModel=typeof module==='object'?require('./nobility-model'):root.SangoNobility;
   const nationModel=typeof module==='object'?require('./nation-model'):root.SangoNation;
   const courtModel=typeof module==='object'?require('./court-model'):root.SangoCourt;
+  const reign=typeof module==='object'?require('./reign-model'):root.SangoReign;
   const travelModel=typeof module==='object'?require('./travel-model'):root.SangoTravel;
   const missionModel=typeof module==='object'?require('./mission-model'):root.SangoMission;
   const tiers = Object.freeze({blue:{name:'藍色',rate:60},purple:{name:'紫色',rate:30},gold:{name:'金色',rate:9},orange:{name:'橘色',rate:1}});
@@ -195,13 +196,17 @@
     settleResearch(state,now);cityModel.accrue(state.city,now);worldModel.accrue(state.world,now);
     state.nation??=nationModel.initial();const resources=palaceResources(state),result=nationModel.promote(state.nation,nationMetrics(state),resources);
     if(!result)return null;state.city.silver=resources.silver;state.manuals=resources.manuals;state.diamonds+=result.diamonds;
+    reign.record(state,'王朝','晉封'+result.title,'朝廷晉階，獲賜鑽石 '+result.diamonds+'。',now);
     state.city.techProduction=techProduction(state);state.world.techProduction=techProduction(state);return result;
   }
   function nationRename(state,field,text){return !!state.nation&&nationModel.rename(state.nation,field,text);}
   function courtStatus(state,now=Date.now()){settleResearch(state,now);cityModel.settle(state.city,now);return courtModel.status(state.court??{},ownedGenerals(state),state.city.levels.hall,state.nation?.level??0);}
   function courtAppoint(state,office,id,now=Date.now()){
     settleResearch(state,now);cityModel.accrue(state.city,now);worldModel.accrue(state.world,now);
+    const former=state.court?.[office];
     state.court??=courtModel.initial();if(!courtModel.appoint(state.court,office,id,ownedGenerals(state),state.city.levels.hall,state.nation?.level??0))return false;
+    const post=courtModel.definitions.find(o=>o.id===office).name;
+    reign.record(state,'人事',post+'任免',(former?findCard(former,state).name+'卸任。':'')+(id?'授'+findCard(id,state).name+post+'之職。':''),now);
     state.city.techProduction=techProduction(state);state.world.techProduction=techProduction(state);return true;
   }
   function palaceLeisure(state,action,id,target,now=Date.now(),random=Math.random){
@@ -489,6 +494,7 @@
 
     s.world=worldModel.restore(raw.world,ownedGenerals(s),s.lineup,before,perksStatus(s).benefits.production,techProduction(s),s.army,world=>{palaceModel.syncFiefs(s.palace,world);return palaceModel.fiefBonuses(s.palace,world);},now);s.travel=travelModel.restore(raw.travel,ownedGenerals(s).filter(h=>!s.lineup.includes(h.id)&&!worldModel.stationed(s.world,h.id)).map(h=>h.id));settleResearch(s,now);cityModel.settle(s.city,now);
     s.last=Array.isArray(raw.last)?raw.last.filter(x=>roster.some(c=>c.id===x?.id)).slice(0,10).map(x=>({id:x.id,fresh:Boolean(x.fresh)})):[];
+    if(raw.reign)s.reign=reign.restore(raw.reign,ownedGenerals(s));
     return s;
   }
   function roll(random=Math.random, guaranteed=false,lifetime=false) {
@@ -515,6 +521,8 @@
     state.total+=n;
     state.manuals+=n*rules.manualsPerDraw;
     state.last=results;recordMission(state,'generals',n,now);
+    const joined=results.filter(h=>h.fresh).map(h=>findCard(h.id,state).name);
+    if(joined.length)reign.record(state,'人事','招賢納士',joined.join('、')+'前來投效。',now);
     return results;
   }
   function expeditionHeroes(state){return state.lineup.filter(id=>id&&state.owned[id]&&findCard(id,state));}
@@ -537,6 +545,7 @@
   }
   function clearChapter(state,id,time,participants){
     const result=campaign.clear(state.campaign,id,time);
+    if(result?.first)reign.record(state,'征戰','首捷 · '+campaign.get(id).title,'我軍首次攻克此役，戰功錄入軍冊。');
     if(result){state.tickets+=result.reward.tickets;state.manuals+=result.reward.manuals;state.diamonds+=result.first?100:20;recordMission(state,'wins');result.merits=awardMerit(state,participants,result.first?nobilityModel.rewards.first:nobilityModel.rewards.repeat);}
     return result;
   }
@@ -592,6 +601,7 @@
   function worldCancel(state,attempt){return worldModel.cancel(state.world,attempt);}
   function worldFinish(state,attempt,won,now=Date.now()){settleResearch(state,now);
     const participants=state.world.active?.heroes??state.lineup;const result=worldModel.finish(state.world,attempt,won,now);
+    if(result&&worldModel.cities[result.id])reign.record(state,'征戰',worldModel.cities[result.id].name+'之戰',result.won?'大軍得勝，據點歸入版圖。':'我軍失利，收兵整備。',now);
     if(result?.won){recordMission(state,'wins',1,now);state.diamonds+=100;state.city.grain+=result.reward.grain;state.city.silver+=result.reward.silver;state.manuals+=result.reward.manuals;state.tickets+=result.reward.tickets;result.merits=awardMerit(state,participants,nobilityModel.rewards.territoryBase+nobilityModel.rewards.territoryLevel*worldModel.cities[result.id].level);}
     return result;
   }
@@ -646,7 +656,12 @@
   }
   function travelEligible(state){return ownedGenerals(state).filter(h=>!state.lineup.includes(h.id)&&!worldModel.stationed(state.world,h.id)&&!travelModel.busy(state.travel,h.id));}
   function travelStart(state,id,region,now=Date.now(),random=Math.random){if(!travelEligible(state).some(h=>h.id===id))return false;return travelModel.start(state.travel,id,region,state.city,now,random);}
-  function travelClaim(state,now=Date.now()){const r=travelModel.claim(state.travel,now);if(!r)return null;state.city.grain+=r.reward.grain;state.city.silver+=r.reward.silver;state.manuals+=r.reward.manuals;return r;}
+  function travelClaim(state,now=Date.now()){
+    const r=travelModel.claim(state.travel,now);if(!r)return null;
+    state.city.grain+=r.reward.grain;state.city.silver+=r.reward.silver;state.manuals+=r.reward.manuals;
+    if(r.immortal)reign.record(state,'奇遇',travelModel.regions[r.region].name+'訪仙',findCard(r.hero,state).name+'遊歷時遇見'+travelModel.immortals[r.immortal].name+'。',now);
+    return r;
+  }
   function inviteImmortal(state,id,now=Date.now()){const resources=palaceResources(state);if(!travelModel.invite(state.travel,id,resources,now))return false;state.city.silver=resources.silver;state.manuals=resources.manuals;return true;}
   function castImmortal(state,id,target,now=Date.now()){
     settleResearch(state,now);settleWorld(state,now);cityModel.settle(state.city,now);
@@ -661,6 +676,7 @@
     const t=state.travel;return {job:t.job?{hero:t.job.hero,region:t.job.region,finishAt:t.job.finishAt}:null,encounters:[...t.encounters],recruited:JSON.parse(JSON.stringify(t.recruited)),history:t.history.map(x=>({...x})),eligible:travelEligible(state),resources:palaceResources(state),capital:state.world.capital,targets:[...state.city.constructions.map(j=>({id:'main:'+j.id,name:cityModel.buildings[j.id].name+'（主城）'})),...state.world.owned.filter(id=>state.world.territories[id].job).map(id=>({id:'territory:'+id,name:worldModel.cities[id].name+' · '+worldModel.localBuildings[state.world.territories[id].job.key].name}))],march:state.world.march&&state.world.march.finishAt>now};
   }
   const api={expeditionModel,expeditionQuote,expeditionStatus,startExpedition,claimExpedition,nobilityModel,nobilityQuote,nobilityPromote,awardMerit,travelModel,travelEligible,travelStart,travelClaim,inviteImmortal,castImmortal,travelStatus,isTraveling:(state,id)=>travelModel.busy(state.travel,id),isStationed:(state,id)=>worldModel.stationed(state.world,id)||travelModel.busy(state.travel,id),worldGarrison,worldGuard,worldTransfer,worldAutoRefill,worldUpgrade,settleWorld,worldRelocate,nationModel,nationStatus,nationPromote,nationRename,courtModel,courtStatus,courtAppoint,palaceModel,palaceStatus,palaceSelection,palaceLeisure,palaceTreasure,palaceAbility,palaceDuty,palaceInvest,palaceClan,palaceFief,palaceRecruit,palacePromote,palaceConceive,palaceInteract,startPalaceTraining,graduatePalace,allCards,advancementFor,speedItems,speedOptions,missionModel,syncMissions,recordMission,missionStatus,claimMission,claimAllMissions,researchModel,techBenefits,settleResearch,researchStatus,startResearch,vipThresholds,vipBenefits,perksStatus,buyCard,claimCard,addVipExp,generalRates,shopGoods,shopRefreshCost,shopOffers,shopRefresh,shopBuy,addFragments,fragmentUnlockCost,cityAccelerate,exclusiveSkill,exclusiveSkillDefinitions,orderedGenerals,generalOptionLabel,worldMarch,useSpeed,portraitSheets,portraitSpec,decoratePortrait,worldQuote,worldBegin,worldCancel,worldFinish,worldStation,worldCollect,trainTroops,recruitTroops,assignTroops,loseTroops,cityCollect,cityUpgrade,cityTavern,rewardChallenge,power,advancements,levelCap,skillCap,breakthroughCost,skillCost,starCost,breakThrough,skillUp,awakenWeapon,effectiveSkill,ownedGenerals,clearChapter,tiers,cards:roster,statDefinitions,rules,initial,restore,roll,draw,progress,effectiveStats,levelCost,levelUp,starUp,assign,leader,deployment,duelProfile};
+  api.reign=reign;
   root.SangoGenerals=api;
   if(typeof module!=='undefined') module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

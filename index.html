@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="duel.css">
   <link rel="stylesheet" href="mobile.css">
   <link rel="stylesheet" href="handheld.css">
+  <link rel="stylesheet" href="reign.css">
   <script defer src="install.js"></script>
   <script defer src="login.js"></script>
   <template id="game-scripts">
@@ -34,6 +35,7 @@
   <script defer src="mission-model.js"></script>
   <script defer src="palace-model.js"></script>
   <script defer src="court-model.js"></script>
+  <script defer src="reign-model.js"></script>
   <script defer src="nation-model.js"></script>
   <script defer src="nobility-model.js"></script>
   <script defer src="expedition-model.js"></script>
@@ -56,6 +58,7 @@
   <script defer src="shop.js"></script>
   <script defer src="settings.js"></script>
   <script defer src="backup.js"></script>
+  <script defer src="reign.js"></script>
   <script defer src="research.js"></script>
   <script defer src="missions.js"></script>
   <script defer src="travel-scenes.js"></script>
@@ -173,6 +176,11 @@
       <div class="city-heading"><h2 id="city-heading" tabindex="-1">城池經營</h2></div>
       <div class="shop-tabs city-tabs" role="tablist" aria-label="城池經營"><button id="city-tab-main" type="button" role="tab" aria-selected="true" aria-pressed="true" aria-controls="city-panel-main">主城</button><button id="city-tab-branch" type="button" role="tab" aria-selected="false" aria-pressed="false" aria-controls="city-panel-branch">分城</button><button id="city-tab-nation" type="button" role="tab" aria-selected="false" aria-pressed="false" aria-controls="city-panel-nation">王朝</button></div>
       <div id="city-panel-main" role="tabpanel" aria-labelledby="city-tab-main">
+      <section class="reign-entry" aria-label="太極殿">
+        <button type="button" id="reign-open">早朝奏摺 <span id="reign-count"></span></button>
+        <button type="button" id="reign-officers">武將心志</button>
+        <button type="button" id="reign-history">帝御實錄</button>
+      </section>
       <nav class="mobile-quick" aria-label="主城捷徑">
         <a href="#summon">招募</a><a href="#travel">遊歷</a><a href="#campaign">征戰</a>
       </nav>
@@ -679,6 +687,18 @@
         <button class="primary" id="dismantle-confirm" type="submit">確認分解</button>
       </div>
     </form>
+  </dialog>
+  <dialog id="reign" aria-labelledby="reign-title">
+    <header class="reign-hero">
+      <div><small id="reign-day"></small><h2 id="reign-title">太極殿</h2></div>
+      <button type="button" id="reign-close" aria-label="離開太極殿">×</button>
+      <div id="reign-meters"></div>
+    </header>
+    <nav id="reign-nav" aria-label="太極殿事務">
+      <button data-pane="court">早朝奏摺</button><button data-pane="people">武將心志</button><button data-pane="book">帝御實錄</button>
+    </nav>
+    <div id="reign-notice" role="status"></div>
+    <section id="reign-content"></section>
   </dialog>
   <dialog id="council" aria-labelledby="council-title">
     <div class="council-head"><h2 id="council-title">軍師問策</h2><button id="council-close" class="city-action">關閉</button></div>
