@@ -44,12 +44,12 @@
   <script defer src="generals-model.js?v=351866154409"></script>
   <script defer src="guide.js?v=59a494e1c636"></script>
   <script defer src="game.js?v=495d9548e124"></script>
-  <script defer src="generals.js?v=9199cf5ab86c"></script>
+  <script defer src="generals.js?v=20a3f2d869e8"></script>
   <script defer src="campaign.js?v=6b9a7832ac97"></script>
   <script defer src="gear.js?v=431b2fe60527"></script>
   <script defer src="navigation.js?v=7d5f67d6b6d7"></script>
   <script defer src="mobile.js?v=059b877a6803"></script>
-  <script defer src="forge.js?v=b3c023427b9a"></script>
+  <script defer src="forge.js?v=52d4df13df72"></script>
   <script defer src="city-map.js?v=56034fd3c55e"></script>
   <script defer src="town-life.js?v=e2446c441526"></script>
   <script defer src="city.js?v=e2bd73eb4b55"></script>
@@ -59,7 +59,7 @@
   <script defer src="world.js?v=4d93be87b4a3"></script>
   <script defer src="shop.js?v=73300fb11466"></script>
   <script defer src="settings.js?v=67db51b5e263"></script>
-  <script defer src="backup.js?v=b4915ffc95f2"></script>
+  <script defer src="backup.js?v=a24a867019b3"></script>
   <script defer src="reign.js?v=bc197583b26b"></script>
   <script defer src="research.js?v=89d4a4736a56"></script>
   <script defer src="missions.js?v=04e46d6fb0ca"></script>
@@ -93,6 +93,7 @@
     </form>
   </section>
   <main class="shell" id="game-shell" hidden inert>
+    <div id="save-warning" role="alert" class="hand-panel" hidden>存檔讀寫異常，已暫停寫入。請先停止遊玩，保留瀏覽器資料。關閉其他遊戲分頁後重新開啟，或到 <a href="#settings">設定查看備份</a>。</div>
     <div id="capital-bar">
       <div class="city-wallet" aria-label="城池資源">
         <div class="city-hero"><div class="city-hero-copy"><div id="city-capital-name" class="city-hero-name">新野主城</div><span id="city-hall-level" class="city-hero-level"></span><span id="city-nation-title" class="city-nation-title"></span></div><a href="#palace" class="city-hero-art city-palace-entry" aria-label="點選主城入宮"><div id="city-capital-art" class="city-atlas city-art-overview" aria-hidden="true"></div><span class="city-palace-label"><span aria-hidden="true">♛</span> 入宮　→</span></a></div>
@@ -280,7 +281,7 @@
         <div class="summon-links"><a class="library-link" href="#generals">查看完整武將圖鑑 →</a></div>
       </div>
       <div id="summon-results" class="summon-result-grid" aria-label="最近招募結果"></div>
-      <p id="summon-storage" class="summon-odds" hidden>瀏覽器無法儲存進度，重新整理將重置招募紀錄。</p>
+      <p id="summon-storage" class="summon-odds" role="alert" hidden>存檔異常，已暫停招募。請到設定檢查備份，勿清除網站資料。</p>
       </div>
       <div id="gear-summon-tabpanel" role="tabpanel" aria-labelledby="gear-tab-summon" hidden>
       <section class="gear-panel gear-summon-panel" aria-labelledby="gear-summon-heading">
@@ -434,8 +435,10 @@
           <button type="button" id="backup-import" class="city-action">匯入存檔</button>
           <input type="file" id="backup-file" accept=".json,application/json" hidden>
           <button type="button" id="backup-undo" class="city-action" hidden>還原上次匯入前的進度</button>
+          <button type="button" id="backup-auto" class="city-action" hidden>查看自動備份</button>
         </div>
         <p id="backup-status" role="status"></p>
+        <p id="backup-info"></p>
         <dialog id="backup-confirm" aria-labelledby="backup-title" class="hand-panel">
           <h3 id="backup-title">確認匯入進度</h3>
           <p id="backup-summary"></p>

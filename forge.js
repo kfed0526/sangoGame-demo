@@ -26,6 +26,7 @@
   const checkedWeapons = new Set();
   let state = model.fresh();
   let canSave = true;
+  let lastGear;
   let rolling = false;
   let shownTarget;
   let batchWeaponId=null;
@@ -53,6 +54,9 @@
 
   function storageBlocked() {
     canSave = false;
+    window.sangoSaveBlocked=true;
+    const banner=element('save-warning');
+    if(banner)banner.hidden=false;
     element('forge-storage').hidden = false;
   }
 
@@ -61,21 +65,32 @@
     let saved;
     try {
       saved = localStorage.getItem(key);
+      if(saved===null&&lastGear!==null){
+        const copy=localStorage.getItem('sango.backup.auto.v1'+(window.sangoSaveSuffix||''));
+        if(lastGear!==undefined||(copy&&JSON.parse(copy)?.hasForge))throw Error('missing equipment save');
+      }
     } catch {
       storageBlocked();
       return;
     }
     try {
-      state = model.restore(saved === null ? null : JSON.parse(saved));
+      const data=saved===null?null:JSON.parse(saved);
+      if(saved!==null&&!Array.isArray(data?.weapons)&&data?.level!==null&&!Number.isInteger(data?.level))throw Error('invalid gear save');
+      state = model.restore(data);
+      lastGear=saved;
     } catch {
-      state = model.fresh();
+      storageBlocked();
     }
   }
 
   function save() {
-    if (!canSave) return;
+    if (!canSave||window.sangoSaveBlocked) return;
     try {
-      localStorage.setItem(key, JSON.stringify(state));
+      if(localStorage.getItem(key)!==lastGear)throw Error('equipment changed');
+      const next=JSON.stringify(state);
+      localStorage.setItem(key,next);
+      lastGear=next;
+      window.sangoCheckpoint?.();
     } catch {
       storageBlocked();
     }

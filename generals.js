@@ -3,14 +3,45 @@
   const model=window.SangoGenerals;
   const key='sango.generals.v1' + (window.sangoSaveSuffix || '');
   const $=id=>document.getElementById(id);
-  let storageAvailable=true;
+  let storageAvailable=true,lastSaved;
+  function blockSave(){
+    storageAvailable=false;
+    window.sangoSaveBlocked=true;
+    const banner=$('save-warning');
+    if(banner)banner.hidden=false;
+  }
   let filter='all';
   function load(){
-    try {return model.restore(JSON.parse(localStorage.getItem(key)||'null'));} catch {storageAvailable=false;return model.initial();}
+    for(let attempt=0;attempt<2;attempt++){
+      try {
+        const raw=localStorage.getItem(key);
+        if(raw===null){
+          if(lastSaved!=null||localStorage.getItem('sango.backup.auto.v1'+(window.sangoSaveSuffix||'')))throw Error('missing save');
+          lastSaved=null;
+          return model.initial();
+        }
+        const data=JSON.parse(raw);
+        if(!data?.owned||typeof data.owned!=='object'||Array.isArray(data.owned))throw Error('invalid save');
+        const loaded=model.restore(data);
+        if(data.total>0&&!loaded.total)throw Error('empty roster');
+        lastSaved=raw;
+        return loaded;
+      }catch{ /* Retry a transient storage read once before entering read-only mode. */ }
+    }
+    blockSave();
+    return model.initial();
   }
   let state=load();
   function save(){
-    try {localStorage.setItem(key,JSON.stringify(state));} catch {storageAvailable=false;}
+    if(!storageAvailable||window.sangoSaveBlocked)return false;
+    try {
+      if(localStorage.getItem(key)!==lastSaved)throw Error('save changed');
+      const next=JSON.stringify(state);
+      localStorage.setItem(key,next);
+      lastSaved=next;
+      window.sangoCheckpoint?.();
+      return true;
+    }catch{blockSave();return false;}
   }
   save(); // Persist the city start time even before the first player action.
   const qualityRank={orange:0,gold:1,purple:2,blue:3};
@@ -220,25 +251,31 @@
   }
   function gearDrawTotal(){return window.tideForge?.gearState?.()?.gearDrawTotal??0;}
   function renderMissionBadge(){const q=model.missionStatus(state,gearDrawTotal()),n=q.dailyClaimable+q.achievementClaimable;$('mission-badge').textContent=n?' '+n:'';$('mission-badge').hidden=!n;}
-  function render(){
+  function render(drawOnly=false){
     settleState();renderMissionBadge();
     const perks=model.perksStatus(state);const odds=model.generalRates(perks.lifetime);
     $('summon-odds').textContent='藍色 '+odds.blue+'% · 紫色 '+odds.purple+'% · 金色 '+odds.gold+'% · 橘色 '+odds.orange+'%'+(perks.lifetime?'（終生卡加成）':'');
     $('vip-badge').textContent='VIP '+perks.level;
     $('summon-tickets').textContent=state.tickets;
     $('diamond-balance').textContent=state.diamonds;
-    $('summon-one').disabled=state.tickets<1;
-    $('summon-ten').disabled=state.tickets<10;
-    $('summon-storage').hidden=storageAvailable;
-    renderFormation();
+    const blocked=!storageAvailable||!!window.sangoSaveBlocked;
+    $('summon-one').disabled=blocked||state.tickets<1;
+    $('summon-ten').disabled=blocked||state.tickets<10;
+    $('summon-storage').hidden=!blocked;
+    $('summon-refill').disabled=blocked;
     $('summon-refill').hidden=!state.testMode;
-    renderBonds();
     const found=Object.keys(state.owned).length;
     $('collection-count').textContent='已收錄 '+found+' / '+model.allCards(state).length+' 位武將　·　累計招募 '+state.total+' 次';
     $('summon-summary').textContent=state.last.length?'最近招募 '+state.last.length+' 次，獲得 '+state.last.filter(x=>x.fresh).length+' 位新武將。':'尚未招募武將。';
     $('summon-view').dataset.hasResults=String(state.last.length>0);
     $('summon-results').dataset.count=String(state.last.length);
     $('summon-results').replaceChildren(...state.last.map(r=>summonCard(model.cards.find(c=>c.id===r.id),r.fresh)));
+    if(drawOnly===true&&window.location?.hash==='#summon'){
+      window.sangoGuide?.refresh();
+      return;
+    }
+    renderFormation();
+    renderBonds();
     const visible=model.allCards(state).filter(c=>(filter==='all'||c.quality===filter)&&(!$('owned-only').checked||state.owned[c.id])).sort((a,b)=>qualityRank[a.quality]-qualityRank[b.quality]);
     $('collection-grid').replaceChildren(...visible.map(c=>card(c)));
     $('collection-empty').hidden=visible.length>0;
@@ -258,8 +295,13 @@
     window.sangoGuide?.refresh();
   }
   function summon(n){
-    if(!model.draw(state,n))return;
-    save();render();
+    if(!storageAvailable||window.sangoSaveBlocked||!model.draw(state,n))return;
+    if(!save()){
+      if(lastSaved)state=model.restore(JSON.parse(lastSaved));
+      render(true);
+      return;
+    }
+    render(true);
     $('summon-results').classList.remove('revealed');
     // Restart the short reveal animation without delaying the actual result.
     void $('summon-results').offsetWidth;
@@ -267,7 +309,7 @@
   }
   $('summon-one').addEventListener('click',()=>summon(1));
   $('summon-ten').addEventListener('click',()=>summon(10));
-  $('summon-refill').addEventListener('click',()=>{if(!state.testMode)return;state.tickets+=10;save();render();});
+  $('summon-refill').addEventListener('click',()=>{if(!state.testMode||!storageAvailable)return;state.tickets+=10;save();render(true);});
   for(const b of document.querySelectorAll('[data-filter]')){
     b.addEventListener('click',()=>{filter=b.dataset.filter;for(const other of document.querySelectorAll('[data-filter]'))other.setAttribute('aria-pressed',String(other===b));render();});
   }
