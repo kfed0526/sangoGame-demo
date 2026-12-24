@@ -32,10 +32,19 @@
     return model.initial();
   }
   let state=load();
+  const imperial=window.SangoImperial;
+  let departed=null,report=null;
+  if(imperial){
+    const raw=lastSaved&&JSON.parse(lastSaved);
+    if(raw?.city?.levels&&raw.research?.levels&&raw.palace?.children)
+      departed={at:raw.imperial?.last||raw.city.lastAt,stats:imperial.snapshot(raw)};
+    imperial.sync(state);
+  }
   function save(){
     if(!storageAvailable||window.sangoSaveBlocked)return false;
     try {
       if(localStorage.getItem(key)!==lastSaved)throw Error('save changed');
+      if(state.imperial&&window.imperialView)state.imperial.last=Date.now();
       const next=JSON.stringify(state);
       localStorage.setItem(key,next);
       lastSaved=next;
@@ -245,7 +254,9 @@
   function settleState(){
     const trained=model.palaceModel.settle(state.palace),researched=model.settleResearch(state),built=window.SangoCity?.settle(state.city),territory=model.settleWorld(state),daily=model.syncMissions(state);
     const reports=model.reign?.settle(state);
-    const changed=Boolean(trained||researched||built||territory||daily||reports);
+    const stories=model.settleChronicles(state);
+    const journey=imperial?.sync(state);
+    const changed=Boolean(trained||researched||built||territory||daily||reports||stories||journey);
     if(changed)save();
     return changed;
   }
@@ -292,6 +303,7 @@
     window.sangoResearchView?.render();
     window.sangoMissionView?.render();
     window.reignView?.render();
+    window.imperialView?.refresh();
     window.sangoGuide?.refresh();
   }
   function summon(n){
@@ -318,7 +330,76 @@
   window.addEventListener('storage',e=>{if(e.key===key||e.key===null){state=load();render();}});
   window.sangoGenerals={render,isTraveling:id=>model.isTraveling(state,id),travelState:()=>{settleState();return model.travelStatus(state);},travelStart:(id,region)=>{if(window.troopsLocked?.()||!model.travelStart(state,id,region))return false;save();render();return true;},travelClaim:()=>{const result=model.travelClaim(state);if(result){save();render();}return result;},inviteImmortal:id=>{if(!model.inviteImmortal(state,id))return false;save();render();return true;},castImmortal:(id,target)=>{const result=model.castImmortal(state,id,target);if(result){save();render();}return result;},palaceState:()=>{settleState();return model.palaceStatus(state);},nationState:()=>{settleState();return model.nationStatus(state);},nationPromote:()=>{const result=model.nationPromote(state);if(result){save();render();}return result;},nationRename:(field,text)=>{if(!model.nationRename(state,field,text))return false;save();render();return true;},courtAppoint:(office,id)=>{if(!model.courtAppoint(state,office,id))return false;save();render();return true;},palaceSelection:()=>{const result=model.palaceSelection(state);if(result){save();render();}return result;},palaceLeisure:(action,id,target)=>{const result=model.palaceLeisure(state,action,id,target);if(result){save();render();}return result;},palaceTreasure:(action,id,target)=>{const result=model.palaceTreasure(state,action,id,target);if(result){save();render();}return result;},palaceAbility:(id,key)=>{if(!model.palaceAbility(state,id,key))return false;save();render();return true;},palaceDuty:(id,action)=>{const result=model.palaceDuty(state,id,action);if(result){save();render();}return result;},palaceInvest:(id,action)=>{if(!model.palaceInvest(state,id,action))return false;save();render();return true;},palaceClan:(id,action,target)=>{if(!model.palaceClan(state,id,action,target))return false;save();render();return true;},palaceFief:(id,city)=>{if(!model.palaceFief(state,id,city))return false;save();render();return true;},palacePromote:id=>{if(!model.palacePromote(state,id))return false;save();render();return true;},palaceConceive:id=>{if(!model.palaceConceive(state,id))return false;save();render();return true;},palaceRecruit:id=>{if(!model.palaceRecruit(state,id))return false;save();render();return true;},palaceInteract:(id,action)=>{const result=model.palaceInteract(state,id,action);if(result){save();render();}return result;},startPalaceTraining:(id,subject)=>{if(!model.startPalaceTraining(state,id,subject))return false;save();render();return true;},graduatePalace:(id,role)=>{if(!model.graduatePalace(state,id,role))return false;save();render();return true;},missionState:()=>{settleState();return model.missionStatus(state,gearDrawTotal());},recordMission:(id,n=1)=>{if(!model.recordMission(state,id,n))return false;save();renderMissionBadge();window.sangoMissionView?.render();return true;},claimMission:(type,id)=>{settleState();const reward=model.claimMission(state,type,id,gearDrawTotal());if(reward){save();render();}return reward;},claimAllMissions:kind=>{settleState();const result=model.claimAllMissions(state,kind,gearDrawTotal());if(result){save();render();}return result;},researchState:()=>{settleState();return model.researchStatus(state);},startResearch:id=>{settleState();if(!model.startResearch(state,id))return false;save();render();return true;},perksState:()=>{settleState();return model.perksStatus(state);},buyCard:type=>{if(!model.buyCard(state,type))return false;save();render();return true;},claimCard:type=>{const amount=model.claimCard(state,type);if(amount){save();render();}return amount;},testVip:()=>{if(!state.testMode)return false;model.addVipExp(state,1000);save();render();return true;},isTestMode:()=>state.testMode,setTestMode:value=>{state.testMode=Boolean(value);save();render();window.tideForge?.refresh?.();},testResources:()=>{if(!state.testMode)return false;state.city.grain+=1000;state.city.silver+=1000;state.manuals+=100;save();render();return true;},testDiamonds:()=>{if(!state.testMode)return false;state.diamonds+=1000;save();render();return true;},testGenerals:()=>{if(!state.testMode)return false;state.tickets+=10;summon(10);return true;},worldMarch:(id,from)=>{if(!model.worldMarch(state,id,from))return false;save();render();return true;},cancelMarch:()=>{if(!window.SangoWorld.cancelMarch(state.world))return false;save();render();return true;},useSpeed:(id,building)=>{if(!model.useSpeed(state,id,Date.now(),building))return false;save();render();return true;},shopState:()=>({diamonds:state.diamonds,accelerators:state.shop.accelerators,constructionSpeed:state.shop.constructionSpeed,marchSpeed:state.shop.marchSpeed,researchSpeed:state.shop.researchSpeed,speedStocks:Object.fromEntries(Object.keys(model.speedItems).map(id=>[id,state.shop[id]])),goods:model.shopOffers(state,'goods'),fragments:model.shopOffers(state,'fragments').map(o=>({...o,owned:!!state.owned[o.id],fragments:model.progress(state,o.id).fragments})),weapons:model.shopOffers(state,'weapons')}),shopBuy:(section,id)=>{if(!model.shopBuy(state,section,id,(kind,item)=>window.tideForge?.shopGrant?.(kind,item)))return false;save();render();return true;},shopRefresh:section=>{if(!model.shopRefresh(state,section))return false;save();render();return true;},useAccelerator:()=>{const reward=model.cityAccelerate(state);if(!reward)return null;save();render();return reward;},worldState:()=>{settleState();return JSON.parse(JSON.stringify({...state.world,marchCostReduction:model.techBenefits(state).marchCost,transferSpeed:model.perksStatus(state).benefits.march+model.techBenefits(state).marchSpeed}));},worldQuote:(id,from)=>{settleState();return model.worldQuote(state,id,from);},worldBegin:(id,from)=>{const result=model.worldBegin(state,id,from);if(result){save();render();}return result;},worldCancel:attempt=>{if(!model.worldCancel(state,attempt))return false;save();render();return true;},worldFinish:(attempt,won)=>{const result=model.worldFinish(state,attempt,won);if(result){save();render();}return result;},worldUpgrade:(id,key)=>{if(!model.worldUpgrade(state,id,key))return false;save();render();return true;},worldRelocate:id=>{if(window.troopsLocked?.()||!model.worldRelocate(state,id))return false;save();render();return true;},worldGarrison:(id,type,n)=>{if(window.troopsLocked?.()||!model.worldGarrison(state,id,type,n))return false;save();render();return true;},worldGuard:(id,who)=>{if(window.troopsLocked?.()||!model.worldGuard(state,id,who))return false;save();render();return true;},worldTransfer:(from,to,type,n)=>{if(window.troopsLocked?.()||!model.worldTransfer(state,from,to,type,n))return false;save();render();return true;},worldAutoRefill:(id,on)=>{if(!model.worldAutoRefill(state,id,on))return false;save();render();return true;},worldStation:(id,general)=>{if(window.troopsLocked?.()||!model.worldStation(state,id,general))return false;save();render();return true;},worldCollect:()=>{const result=model.worldCollect(state);save();render();return result;},armyState:()=>JSON.parse(JSON.stringify(state.army)),trainTroops:(type,n)=>{if(!model.trainTroops(state,type,n))return false;save();render();return true;},recruitTroops:(type,n)=>{if(!model.recruitTroops(state,type,n))return false;save();render();return true;},assignTroops:(id,type,n)=>{if(window.troopsLocked?.()||!model.assignTroops(state,id,type,n))return false;save();render();return true;},loseTroops:(id,type,n)=>{const lost=model.loseTroops(state,id,type,n);if(lost)save();return lost;},cityState:()=>{settleState();const p=model.perksStatus(state),b=model.techBenefits(state);return JSON.parse(JSON.stringify({...state.city,capital:state.world.capital,queueLimit:p.queueLimit,buildReduction:p.benefits.construction+b.buildSpeed,buildCostReduction:b.buildCost,troopCapacityBonus:b.capacity,researchQueue:!!b.engineering}));},cityCollect:()=>{const result=model.cityCollect(state);save();render();return result;},cityUpgrade:id=>{if(!model.cityUpgrade(state,id))return false;save();render();return true;},cityTavern:()=>{const result=model.cityTavern(state);if(result){save();render();}return result;},cityCraft:()=>{settleState();const q=window.SangoCity.craftQuote(state.city);if(!q.allowed||!window.tideForge?.cityCraft)return null;const result=window.tideForge.cityCraft(q.level);if(!result)return null;window.SangoCity.spendCraft(state.city);save();render();return result;},leader:()=>model.leader(state),team:()=>{settleState();return model.deployment(state);},ownedGenerals:()=>model.ownedGenerals(state),campaignProgress:()=>state.campaign,expeditionState:()=>{settleState();return model.expeditionStatus(state);},expeditionQuote:(id,n,mode)=>model.expeditionQuote(state,id,n,mode),startExpedition:(id,n,mode)=>{if(!storageAvailable||window.troopsLocked?.()||!model.startExpedition(state,id,n,mode))return false;save();if(storageAvailable&&mode==='sweep'){const reward=model.claimExpedition(state,(...args)=>window.tideForge?.expeditionLoot?.(...args));if(reward)save();}render();return true;},claimExpedition:()=>{if(!storageAvailable)return null;const reward=model.claimExpedition(state,(...args)=>window.tideForge?.expeditionLoot?.(...args));if(reward){save();render();}return reward;},rewardChallenge:(attempt,target,participants)=>{const result=model.rewardChallenge(state,attempt,target,Date.now(),participants);if(result){save();render();}return result;},rewardChapter:(id,time,participants)=>{const result=model.clearChapter(state,id,time,participants);if(result){save();render();}return result;},rewardVictory:participants=>{const merits=model.awardMerit(state,participants,model.nobilityModel.rewards.trial);model.recordMission(state,'wins');state.diamonds+=20;state.manuals+=model.rules.manualsPerWin;save();render();return Array.isArray(participants)?{manuals:model.rules.manualsPerWin,merits}:model.rules.manualsPerWin;}};
 
-  window.sangoGenerals.reignStatus=()=>model.reign.status(state,model.ownedGenerals(state));
+  window.sangoGenerals.reignStatus=()=>({...model.reign.status(state,model.ownedGenerals(state)),stories:model.chronicles.status(state)});
+  if(imperial){
+    const safe=()=>storageAvailable&&!window.sangoSaveBlocked;
+    const canArrange=()=>safe()&&!window.troopsLocked?.();
+    window.imperialGame={
+      resume(){
+        settleState();
+        const now=Date.now(),r=state.imperial;
+        if(!report||departed)report=imperial.report(state,departed?.stats,departed?.at||now,now);
+        const newDay=r.seen<imperial.day(now);
+        const popup=Boolean(departed&&newDay);
+        departed=null;
+        r.last=now;r.seen=Math.max(r.seen,imperial.day(now));
+        if(newDay)save();
+        return popup;
+      },
+      pause(){
+        if(!safe()||departed)return;
+        state.imperial.last=Date.now();
+        departed={at:state.imperial.last,stats:imperial.snapshot(state)};
+      },
+      road:()=>imperial.road(state),
+      summary(){
+        settleState();
+        const now=Date.now(),s=state;
+        return {report,resources:imperial.available(s,now),missions:model.missionStatus(s,gearDrawTotal()),
+          raid:s.world.raid&&window.SangoWorld.cities[s.world.raid.id].name,
+          travel:s.travel.job?.finishAt<=now,expedition:s.expedition.job?.finishAt<=now,
+          court:model.reign.status(s,[],now).pending,stories:s.chronicles?.threads.filter(t=>t.phase==='choice').length||0,
+          perks:model.perksStatus(s),safe:safe()};
+      },
+      claim(id,choice){
+        if(!safe())return null;
+        const reward=imperial.claim(state,id,choice,model,()=>window.tideForge.roadWeapon());
+        if(!reward||!save())return null;
+        render();return reward;
+      },
+      collect(){
+        if(!safe())return null;
+        settleState();
+        const now=Date.now(),total={};
+        function add(values){for(const [k,n] of Object.entries(values||{}))if(n)total[k]=(total[k]||0)+n;}
+        add(model.cityCollect(state,now));add(model.worldCollect(state,now));
+        for(const kind of ['daily','achievement'])add(model.claimAllMissions(state,kind,gearDrawTotal(),now)?.reward);
+        for(const card of ['monthly','lifetime'])add({diamonds:model.claimCard(state,card,now)});
+        if(!save())return null;
+        render();return total;
+      },
+      recommend(){
+        if(!canArrange())return null;
+        const gear=window.tideForge.gearState();
+        return imperial.recommend(state,model,team=>window.TideRefinement.gear.applyTeam(gear,team,model.duelProfile,window.TideRefinement.bonus));
+      },
+      deploy(ids){
+        if(!canArrange()||!Array.isArray(ids)||!ids.length||ids.length>3)return false;
+        const trial={...state,lineup:[null,null,null]};
+        if(!ids.every((id,i)=>id&&model.assign(trial,i,id)))return false;
+        state.lineup=trial.lineup;
+        if(!save())return false;
+        render();return true;
+      }
+    };
+  }
+  window.sangoGenerals.resolveStory=(id,path)=>{
+    settleState();
+    const ok=model.chronicles.decide(state,id,path);
+    if(ok)save();
+    render();
+    return ok;
+  };
   window.sangoGenerals.guideProgress=()=>{
     const chapter=window.SangoCampaign.chapters[0];
     const deployed=state.lineup.find(id=>id&&state.owned[id]);
@@ -331,7 +412,7 @@
   };
   window.sangoGenerals.issueDecree=(date,id,index)=>{
     settleState();
-    const result=model.reign.decide(state,model.ownedGenerals(state),date,id,index);
+    const result=model.issueDecree(state,date,id,index);
     if(result)save();
     render();
     return result;

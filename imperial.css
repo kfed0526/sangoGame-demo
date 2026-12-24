@@ -1,0 +1,45 @@
+.edict-strip{display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:6px;order:-4;margin:7px 0}
+.edict-strip button,#edict button,#edict select,#edict-menu,#edict-speed{cursor:pointer;border-radius:7px;border:1px solid #a17b4e;background:#38261c;color:#ffe6ac;min-height:43px;font:inherit;padding:6px 9px}
+.edict-strip button:first-child,#edict .edict-primary,#edict button[aria-pressed=true]{background:linear-gradient(#973e28,#622419);color:#fff0c9;border-color:#e7b36b}
+#edict-speed{font-weight:bold;white-space:nowrap;flex:none}
+.edict-dot{position:relative}
+.edict-dot:after{content:'';position:absolute;top:3px;right:4px;width:9px;height:9px;border:1px solid #ffd49a;border-radius:50%;background:#e93d2e;box-shadow:0 0 6px #ee592c}
+.edict-up,.edict-cloud{color:#9be0b9}
+.edict-down{color:#ff9580}
+.edict-cloud{font-size:12px;white-space:nowrap}
+.edict-sigil{border:1px solid #ae8757;padding:2px 5px;font:bold 16px serif;border-radius:4px}
+body:has(#edict[open]){overflow:hidden}
+#edict{color-scheme:dark;width:min(660px,96vw);height:min(810px,92dvh);max-width:100%;max-height:100dvh;border:1px solid #ca9e5f;background:#211811;color:#f9e8c9;overflow:hidden;padding:0;margin:auto;border-radius:12px;font-size:16px}
+#edict[open]{display:flex;flex-direction:column}
+#edict::backdrop{background:#090502c9}
+#edict header{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(90deg,#1b120ef0,#1e160e44),url(art/city-panorama.png) center 42%/cover;padding:18px}
+#edict h2,#edict h3{margin:0;font-family:serif;letter-spacing:.07em;color:#ffe0a2}
+#edict h3{margin:12px 0 6px;font-size:19px}
+#edict #edict-close{border-radius:50%;width:44px;font-size:22px}
+#edict nav,.edict-wallet{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:9px;background:#170f0b}
+#edict-body{min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;padding:0 16px 22px}
+#edict article{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #71533388}
+#edict article>div:first-child{min-width:0;flex:1}
+#edict article>div:last-child:not(:first-child),#edict article>button{flex:none}
+#edict small,#edict article strong{color:#ffda92}
+#edict p,#edict article span{color:#ddc8ab;line-height:1.5;margin:5px 0;font-size:14px}
+#edict .edict-wallet{grid-template-columns:repeat(3,minmax(0,1fr));padding:6px 0;background:none}
+.edict-wallet strong{display:block;margin-top:4px}
+#edict .edict-primary{width:100%;font-weight:700}
+#edict button:disabled{opacity:.52}
+#edict select{margin-top:6px;font-size:16px;max-width:100%;min-width:0}
+#edict-note:not(:empty){background:#274538;color:#fceed0;padding:10px;font-size:14px}
+#edict .edict-day.ready{background:#533a2677;border-left:3px solid #ebb767;padding:12px}
+#edict .edict-log{padding:8px 12px;background:#31231a;border-left:3px solid #ba904d}
+.imperial-lite .summon-result-card,.imperial-lite .town-scene *{animation:none!important}
+@media(max-width:800px){
+ .edict-strip button,#edict nav button{padding:4px;font-size:14px}
+ #edict{width:100vw;height:100dvh;border:0;border-radius:0;font-size:15px}
+ #edict header{padding:calc(12px + env(safe-area-inset-top)) 14px 12px}
+ #edict-body{padding:0 12px calc(18px + env(safe-area-inset-bottom))}
+ #edict article{gap:6px}
+ #edict .edict-day.ready{padding:10px 6px}
+ #edict .edict-wallet button{padding:6px 2px}
+ #mobile-menu .view-nav #edict-menu{font-size:14px}
+ #edict-speed{min-width:42px}
+}

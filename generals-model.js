@@ -11,6 +11,8 @@
   const nationModel=typeof module==='object'?require('./nation-model'):root.SangoNation;
   const courtModel=typeof module==='object'?require('./court-model'):root.SangoCourt;
   const reign=typeof module==='object'?require('./reign-model'):root.SangoReign;
+  const chronicles=typeof module==='object'?require('./chronicles-model'):root.SangoChronicles;
+  const imperial=typeof module==='object'?require('./imperial-model'):root.SangoImperial;
   const travelModel=typeof module==='object'?require('./travel-model'):root.SangoTravel;
   const missionModel=typeof module==='object'?require('./mission-model'):root.SangoMission;
   const tiers = Object.freeze({blue:{name:'藍色',rate:60},purple:{name:'紫色',rate:30},gold:{name:'金色',rate:9},orange:{name:'橘色',rate:1}});
@@ -495,6 +497,9 @@
     s.world=worldModel.restore(raw.world,ownedGenerals(s),s.lineup,before,perksStatus(s).benefits.production,techProduction(s),s.army,world=>{palaceModel.syncFiefs(s.palace,world);return palaceModel.fiefBonuses(s.palace,world);},now);s.travel=travelModel.restore(raw.travel,ownedGenerals(s).filter(h=>!s.lineup.includes(h.id)&&!worldModel.stationed(s.world,h.id)).map(h=>h.id));settleResearch(s,now);cityModel.settle(s.city,now);
     s.last=Array.isArray(raw.last)?raw.last.filter(x=>roster.some(c=>c.id===x?.id)).slice(0,10).map(x=>({id:x.id,fresh:Boolean(x.fresh)})):[];
     if(raw.reign)s.reign=reign.restore(raw.reign,ownedGenerals(s));
+    if(raw.imperial)s.imperial=imperial.restore(raw.imperial);
+    if(raw.chronicles&&s.reign)s.chronicles=chronicles.restore(raw.chronicles);
+    else chronicles.migrateToday(s,now);
     return s;
   }
   function roll(random=Math.random, guaranteed=false,lifetime=false) {
@@ -677,6 +682,15 @@
   }
   const api={expeditionModel,expeditionQuote,expeditionStatus,startExpedition,claimExpedition,nobilityModel,nobilityQuote,nobilityPromote,awardMerit,travelModel,travelEligible,travelStart,travelClaim,inviteImmortal,castImmortal,travelStatus,isTraveling:(state,id)=>travelModel.busy(state.travel,id),isStationed:(state,id)=>worldModel.stationed(state.world,id)||travelModel.busy(state.travel,id),worldGarrison,worldGuard,worldTransfer,worldAutoRefill,worldUpgrade,settleWorld,worldRelocate,nationModel,nationStatus,nationPromote,nationRename,courtModel,courtStatus,courtAppoint,palaceModel,palaceStatus,palaceSelection,palaceLeisure,palaceTreasure,palaceAbility,palaceDuty,palaceInvest,palaceClan,palaceFief,palaceRecruit,palacePromote,palaceConceive,palaceInteract,startPalaceTraining,graduatePalace,allCards,advancementFor,speedItems,speedOptions,missionModel,syncMissions,recordMission,missionStatus,claimMission,claimAllMissions,researchModel,techBenefits,settleResearch,researchStatus,startResearch,vipThresholds,vipBenefits,perksStatus,buyCard,claimCard,addVipExp,generalRates,shopGoods,shopRefreshCost,shopOffers,shopRefresh,shopBuy,addFragments,fragmentUnlockCost,cityAccelerate,exclusiveSkill,exclusiveSkillDefinitions,orderedGenerals,generalOptionLabel,worldMarch,useSpeed,portraitSheets,portraitSpec,decoratePortrait,worldQuote,worldBegin,worldCancel,worldFinish,worldStation,worldCollect,trainTroops,recruitTroops,assignTroops,loseTroops,cityCollect,cityUpgrade,cityTavern,rewardChallenge,power,advancements,levelCap,skillCap,breakthroughCost,skillCost,starCost,breakThrough,skillUp,awakenWeapon,effectiveSkill,ownedGenerals,clearChapter,tiers,cards:roster,statDefinitions,rules,initial,restore,roll,draw,progress,effectiveStats,levelCost,levelUp,starUp,assign,leader,deployment,duelProfile};
   api.reign=reign;
+  api.chronicles=chronicles;
+  api.issueDecree=(s,date,id,index,now=Date.now())=>{
+    const result=reign.decide(s,ownedGenerals(s),date,id,index,now);
+    if(result)chronicles.afterDecree(s,id,index,now);
+    return result;
+  };
+  api.settleChronicles=(s,now=Date.now())=>chronicles.settle(s,()=>ownedGenerals(s).filter(h=>
+    !travelModel.busy(s.travel,h.id)&&!worldModel.stationed(s.world,h.id)&&
+    !s.expedition?.job?.heroes.includes(h.id)),now);
   root.SangoGenerals=api;
   if(typeof module!=='undefined') module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

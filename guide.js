@@ -17,12 +17,12 @@
   function remember(value){
     try{localStorage.setItem(key,value);}catch{}
   }
-  function stop(){
+  function stop(outcome){
     active=false;
     target?.classList.remove('guide-target');
     target=null;
     panel.hidden=true;
-    remember('done');
+    remember(outcome);
   }
   function locate(){
     if(!target?.isConnected||panel.hidden)return;
@@ -74,8 +74,11 @@
       panel.hidden=true;point(null);last='';return;
     }
     if(won&&p.wins){
-      show('三項完成','黃巾之亂，告捷！','主公已招募武將、排兵布陣並贏得首戰。接下來可回主城，聽聽百官的建議。','回朝看奏摺',()=>{
-        stop();
+      const pending=window.sangoGenerals.reignStatus().pending;
+      show('四 / 四','批閱第一份奏摺',pending?
+        '黃巾之亂告捷！請回朝聽取進言，選好方略後按「御批」。批完一份即可完成引導。':
+        '今日三份奏摺已批完。引導會保留在這一步，台灣時間午夜換奏後，批閱一份即可完成。',
+        pending?'回朝看奏摺':'查看今日批示',()=>{
         go('city');
         document.getElementById('city-tab-main').click();
         document.getElementById('reign-open').click();
@@ -84,24 +87,24 @@
     }
     if(!p.hasHero){
       if(!p.tickets){
-        task('一 / 三','先取得招募令','目前沒有招募令。可先到任務查看可領取的獎勵，再回來招募。','查看任務','missions','#missions-heading');
+        task('一 / 四','先取得招募令','目前沒有招募令。可先到任務查看可領取的獎勵，再回來招募。','查看任務','missions','#missions-heading');
         return;
       }
-      task('一 / 三','招募第一位武將','在招募頁點「招募 1 次」，會消耗 1 枚招募令。抽到武將後，我再帶您布陣。','前往招募','summon','#summon-one');
+      task('一 / 四','招募第一位武將','在招募頁點「招募 1 次」，會消耗 1 枚招募令。抽到武將後，我再帶您布陣。','前往招募','summon','#summon-one');
       return;
     }
     if(!p.deployed){
-      task('二 / 三','已有武將，請點將','點主將下方的「未配置」，選一位武將上陣。已有武將可直接使用，不必重抽。','前往布陣','generals','#formation-slot-0');
+      task('二 / 四','已有武將，請點將','點主將下方的「未配置」，選一位武將上陣。已有武將可直接使用，不必重抽。','前往布陣','generals','#formation-slot-0');
       return;
     }
     if(inBattle&&battle.first){
       const retry=battle.mode==='ended';
-      show('三 / 三',retry?'再整旗鼓，重戰黃巾':'擊破兩波敵軍',
+      show('三 / 四',retry?'再整旗鼓，重戰黃巾':'擊破兩波敵軍',
         '用「裂甲」破防，再接「龍膽斬」。敵將蓄力怒斬時，用「震擊」打斷。勝利才算完成。',
         '定位開戰按鈕',locateSoon,'#start');
       return;
     }
-    task('三 / 三',p.deployed+'已上陣',p.wins?'這次重溫第一章，請點「再次挑戰」。原有進度會保留。':'到主線第一章「黃巾之亂」，點「開始征戰」。打贏兩波敵軍才能完成。','前往第一章','campaign','#campaign-grid .campaign-challenge');
+    task('三 / 四',p.deployed+'已上陣',p.wins?'這次重溫第一章，請點「再次挑戰」。原有進度會保留。':'到主線第一章「黃巾之亂」，點「開始征戰」。打贏兩波敵軍後回朝議政。','前往第一章','campaign','#campaign-grid .campaign-challenge');
   }
   function start(completed=false){
     active=true;
@@ -110,13 +113,20 @@
     remember(won?'victory':'active');
     refresh();
   }
-  $('skip').onclick=stop;
+  $('skip').onclick=()=>stop('skipped');
   $('replay').onclick=()=>start();
   const model=window.SangoGenerals;
   model.decoratePortrait($('face'),model.cards.find(c=>c.id==='zhuge-liang'));
-  window.sangoGuide={refresh,firstChapterWon(){
-    if(active)start(true);
-  }};
+  window.sangoGuide={
+    refresh,
+    firstChapterWon(){if(active)start(true);},
+    awaitingDecree(){return active&&won&&progress().wins>0;},
+    decreeIssued(){
+      if(!this.awaitingDecree())return false;
+      stop('done');
+      return true;
+    }
+  };
   const ready=new MutationObserver(()=>{
     if(shell.inert||shell.hidden)return;
     ready.disconnect();

@@ -1,0 +1,68 @@
+body:has(#ambition[open]){overflow:hidden}
+#ambition{--gold:#f3d598;--rim:#907348;position:fixed;inset:0;margin:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;border:0;color:#f4e7cc;background:linear-gradient(#061519db,#091a1df5),url(art/travel-mountain.png) center/cover;overflow:auto;overscroll-behavior:contain;font:16px/1.5 system-ui,sans-serif}
+#ambition *{box-sizing:border-box}
+#ambition[aria-busy=true]{cursor:progress}
+#ambition[aria-busy=true] .az-wrap{pointer-events:none;opacity:.7}
+#ambition :is(button,input,select){border:1px solid var(--rim);border-radius:6px;background:#142829;color:var(--gold);font:inherit;min-height:44px;padding:7px 12px;touch-action:manipulation}
+#ambition button:disabled{opacity:.5}
+#ambition button:is(:hover,:focus-visible){border-color:#ffe5a0}
+#ambition :is(.az-main,[aria-pressed=true]){background:linear-gradient(#ffe6a8,#ce9e58);color:#321f15;font-weight:bold}
+#ambition :is(header,nav,.az-line){display:flex;align-items:center;justify-content:space-between;gap:6px}
+#ambition header{padding:10px 0;border-bottom:1px solid #99784180;margin-bottom:12px;color:var(--gold)}
+#ambition header :is(small,button){font-size:14px}
+#ambition :is(h1,h2,strong){font-family:DFKai-SB,KaiTi,serif;color:var(--gold);letter-spacing:.1em}
+#ambition p{font-size:14px;color:#dfd6bf;margin:6px 0}
+#ambition [role=alert]:not(:empty){padding:10px;background:#682f23}
+.az-wrap{max-width:980px;margin:auto;padding:max(4px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom))}
+.az-intro{text-align:center;padding-top:5vh}
+.az-intro h1{font-size:clamp(28px,4vw,44px)}
+.az-modes,.az-create,.az-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.az-modes{margin:24px auto;max-width:820px}
+#ambition .az-modes button{background:linear-gradient(0deg,#081718 4%,#071c20bd 42%,transparent 85%),var(--scene) center/cover;display:flex;flex-direction:column;justify-content:end;align-items:center;min-height:clamp(320px,55vh,540px);padding:30px 10px;outline:1px solid #e5c48277;outline-offset:-7px;text-shadow:0 2px 5px #000;box-shadow:0 14px 32px #0006}
+.az-modes button:first-child{--scene:url(art/court-hall.png)}
+.az-modes button:last-child{--scene:url(art/travel-mountain.png)}
+.az-modes strong{font-size:42px}
+.az-modes span{color:#fff3df}
+.az-modes b{margin-top:24px;border-top:1px solid #bc995f99;padding:10px 24px 0}
+.az-create,.az-action,.az-person,.az-stats{padding:16px;border:1px solid #93704588;border-radius:10px;background:#102527e8}
+.az-face{align-self:center;text-align:center;background:radial-gradient(ellipse,#c89c5638,transparent 70%)}
+.az-face img{display:block;width:100%;height:clamp(330px,60vh,540px);object-fit:contain}
+.az-fields{gap:10px}
+.az-fields label{color:#d5bc91;font-size:14px}
+#ambition .az-fields :is(input,select){display:block;width:100%;font-size:16px;background:#091c1e}
+.az-line{margin:4px 0}
+.az-line meter{min-width:0;flex:1;height:16px}
+.az-line button{width:44px}
+.az-create .az-main{width:100%}
+.az-town{max-width:780px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.az-person,.az-action,.az-stats{display:flex;align-items:center;gap:14px;padding:10px 14px}
+.az-person img{width:76px;height:82px;object-fit:cover;object-position:top;border-radius:6px}
+.az-person h2{font-size:20px;overflow-wrap:anywhere}
+.az-stats{justify-content:space-around;text-align:center;font-size:14px;padding:6px}
+.az-stats b{display:block;font-size:18px;color:#f6cf83}
+.az-map{position:relative;aspect-ratio:2.1;min-height:258px;background:linear-gradient(#0001,#0003),url(art/city-panorama.png) center/100% 100%;border-radius:8px;border:1px solid var(--rim)}
+#ambition .az-map button{position:absolute;transform:translate(-50%,-50%);background:#122123ec;border-radius:25px;box-shadow:0 3px 10px #000b;white-space:nowrap}
+#ambition .az-map button[aria-pressed=true]{background:linear-gradient(#ffe6a8,#ce9e58)}
+.az-action{justify-content:space-between}
+.az-action button{flex:none}
+.az-action span,.az-town summary{color:#f4cf84;font-size:14px}
+.az-town summary{cursor:pointer}
+@media(max-width:650px){
+ .az-wrap{padding-inline:10px}
+ #ambition header{font-size:15px}
+ #ambition header :is(button,small){font-size:12px;padding-inline:6px}
+ .az-modes,.az-create{grid-template-columns:1fr;gap:10px;margin:10px auto}
+ .az-intro{padding-top:0}
+ #ambition .az-modes button{min-height:clamp(180px,30vh,300px);padding:18px 20px;align-items:start;background-image:linear-gradient(90deg,#081718ec,transparent),var(--scene)}
+ .az-modes strong{font-size:32px}
+ .az-modes b{margin-top:10px;padding:6px 0 0}
+ .az-face img{height:160px}
+ .az-create{padding:10px}
+ .az-create h2{display:none}
+ .az-town{font-size:14px;gap:6px}
+ .az-person,.az-action{gap:8px;padding:8px}
+ .az-person img{width:56px;height:68px}
+ .az-map{width:100%;aspect-ratio:1.38;background-size:cover}
+ #ambition .az-map button{padding:5px 12px}
+ .az-action button{max-width:90px}
+}

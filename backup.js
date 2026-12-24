@@ -97,7 +97,11 @@
       describe(save.checkpoint(data));
     }catch{last=Date.now();status('自動備份未更新，請先匯出存檔，並確認裝置可用空間。');}
   }
-  root.sangoCheckpoint=()=>checkpoint();
+  root.sangoCheckpoint=()=>{
+    root.sangoCloud?.changed();
+    checkpoint();
+  };
+  root.sangoCloud?.attach({snapshot:()=>save.snapshot(),preview});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)checkpoint(true);});
   if(!last)checkpoint();
   $('export').onclick=()=>{
@@ -116,7 +120,7 @@
     const g=pending.game;
     let current;
     try{current=save.snapshot();}catch(e){if(!root.sangoSaveBlocked)throw e;}
-    $('title').textContent=undo==='auto'?'確認還原本機自動備份':undo?'還原匯入前的進度':'確認匯入進度';
+    $('title').textContent=undo==='cloud'?'還原上個雲端版本並同步':undo==='auto'?'確認還原本機自動備份':undo?'還原匯入前的進度':'確認匯入進度';
     $('summary').textContent='備份時間　'+new Date(pending.at).toLocaleString('zh-TW')+
       '\n來源　'+pending.server+' · 主城 Lv.'+g.city.levels.hall+' · 武將 '+Object.keys(g.owned).length+' 位'+
       ' · 招募 '+g.total+' 次'+(current?
@@ -137,12 +141,13 @@
   $('auto').onclick=()=>{try{preview(save.automatic(),'auto');}catch(e){failure(e);}};
   $('cancel').onclick=()=>dialog.close();
   dialog.onclose=()=>pending=null;
-  $('apply').onclick=()=>{
-    if(!pending)return;
+  $('apply').onclick=async()=>{
+    if(!pending||restoring)return;
     try{
       if(root.troopsLocked?.())throw new Error('請先結束戰鬥，再匯入進度。');
       save.apply(pending,!!root.sangoSaveBlocked);
       restoring=true;
+      if(root.sangoCloud)await root.sangoCloud.afterRestore();
       location.reload();
     }catch(e){dialog.close();failure(e);}
   };

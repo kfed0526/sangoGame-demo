@@ -463,7 +463,7 @@
   }
   function frame(now){
     if(paused||document.hidden||!view.clientWidth){running=false;return;}
-    if(now-last>=40){
+    if(now-last>=(window.sangoLite?100:40)){
       const dt=Math.min(.1,(now-last)/1000);
       last=now;elapsed+=dt;
       walkers.forEach(w=>walk(w,dt));weather(elapsed);

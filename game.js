@@ -365,7 +365,9 @@ window.sangoBattlePreview=()=>{
   if(!window.SangoGenerals)return;
   const prepared=window.SangoBonds.prepare(currentDeployment());
   const team=prepared.members;
-  hud['formation-power'].textContent=team[0]?.trial?'尚未配置武將':'隊伍戰力 '+team.reduce((sum,m)=>sum+window.SangoGenerals.power(m),0).toLocaleString('zh-TW');
+  const score=team[0]?.trial?0:team.reduce((sum,m)=>sum+window.SangoGenerals.power(m),0);
+  hud['formation-power'].textContent=score?'隊伍戰力 '+score.toLocaleString('zh-TW'):'尚未配置武將';
+  window.imperialView?.power(score);
   if(mode!=='ready')return;
   renderBattleBonds(prepared.active);
   applyGeneralDisplay(team[0]);
@@ -604,7 +606,7 @@ class Arena extends Phaser.Scene {
   }
 
   update(now, delta) {
-    if (mode === 'fight') battle.advance(delta);
+    if (mode === 'fight') battle.advance(delta*(window.sangoBattleSpeed||1));
     if (now - this.lastHud >= 45) {
       drawHUD();
       this.lastHud = now;

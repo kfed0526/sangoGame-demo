@@ -59,6 +59,7 @@
   function restore(value) {
     if (!value || !(Array.isArray(value.weapons) || value.level === null || validLevel(value.level))) return fresh();
     const clean = fresh();
+    if(value.roadWeapon===true)clean.roadWeapon=true;
     if (Array.isArray(value.weapons)) {
       const unique = new Map();
       for (const weapon of value.weapons) {

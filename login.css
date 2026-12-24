@@ -10,6 +10,11 @@ body:has(#login-screen:not([hidden])){overflow:hidden}
 #login-note,#create-note{color:#ffc986;font-size:13px;min-height:20px}
 #login-submit{width:100%;background:linear-gradient(#bc462a,#81231a);border:1px solid #e8bb76;color:#fff3c6;padding:13px;font:bold 19px serif;letter-spacing:.35em;text-indent:.35em;border-radius:5px;cursor:pointer}
 #login-submit:hover{filter:brightness(1.15)}
+#login-register{width:100%;min-height:44px;margin-top:10px;border-radius:5px;border:1px solid #bc985d;color:#ffdfa4;background:#182829;font:inherit}
+#cloud-conflict{width:min(94vw,440px);margin:auto;background:#122626;color:#ffe8bc;border:1px solid #be9b64;border-radius:10px;padding:20px}
+#cloud-conflict::backdrop{background:#080903bf}
+#cloud-comparison{white-space:pre-line;line-height:1.7}
+#cloud-warning:not([hidden]){display:block;background:#682519;color:#fff3d1;padding:10px;text-align:center}
 #login-form small{display:block;text-align:center;color:#a9b8b6;margin-top:18px}
 #account-create{background:#182829;border:1px solid #826746;border-radius:9px;padding:20px;margin:16px 0}
 #account-create input{max-width:420px}

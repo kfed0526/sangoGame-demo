@@ -41,5 +41,6 @@
     if(narrow.matches)requestAnimationFrame(()=>window.scrollTo(0,0));
   });
   narrow.addEventListener('change',layout);
+  window.addEventListener('dockchange',markPage);
   layout();
 })();

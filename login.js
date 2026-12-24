@@ -1,6 +1,7 @@
 (()=>{
   const $=id=>document.getElementById(id);
-  function loadGame(){
+  async function loadGame(api){
+    if(window.SangoAmbitionUI)await window.SangoAmbitionUI.enter(api);
     return Promise.all(Array.from($('game-scripts').content.querySelectorAll('script'),source=>new Promise((resolve,reject)=>{
       const script=document.createElement('script');
       script.async=false;

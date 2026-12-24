@@ -56,7 +56,7 @@
   const clamp=n=>Math.max(0,Math.min(100,n));
   const meter=n=>Number.isInteger(n)?clamp(n):50;
   const validTime=n=>Number.isSafeInteger(n)&&n>=0&&n<8640000000000000-28800000;
-  const kinds=['朝政','回報','人事','征戰','奇遇','王朝'];
+  const kinds=['朝政','回報','人事','征戰','奇遇','王朝','風雲','武將行動'];
   function restore(raw,heroes){
     const r=initial();
     if(!raw)return r;
@@ -173,6 +173,6 @@
     record(s,'朝政',p.title,text,now);
     return text;
   }
-  const api={initial,restore,record,settle,status,decide,kinds,trait,profile};
+  const api={initial,restore,record,settle,status,decide,kinds,trait,profile,apply,describe,proposal:id=>byId.get(id)};
   if(typeof module==='object')module.exports=api;else root.SangoReign=api;
 })(typeof window==='undefined'?globalThis:window);

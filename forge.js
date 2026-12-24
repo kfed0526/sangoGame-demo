@@ -575,6 +575,15 @@
     treasureSummon(n){load();const result=model.gear.summonTreasure(state,n,Math.random);if(result){save();render();}return result;},
     treasureRefill(){if(window.sangoGenerals?.isTestMode?.()===false)return false;load();state.treasureTickets+=10;save();render();return true;},
     refresh(){load();render();},
+    roadWeapon(){
+      load();
+      if(!canSave||window.sangoSaveBlocked)return false;
+      if(state.roadWeapon)return true;
+      if(!model.gear.shopWeapon(state,{quality:'gold'}))return false;
+      state.roadWeapon=true;
+      save();
+      return canSave;
+    },
     testGems(){
       if(!window.sangoGenerals?.isTestMode?.())return false;
       load();

@@ -85,7 +85,7 @@
   }
   let visible=false,running=!reduced.matches,frame=0,last=0,elapsed=0;
   function animate(now){
-    if(now-last>40){elapsed+=Math.min(100,now-last);paint(elapsed/1000);last=now;}
+    if(now-last>(window.sangoLite?100:40)){elapsed+=Math.min(120,now-last);paint(elapsed/1000);last=now;}
     frame=requestAnimationFrame(animate);
   }
   function update(){

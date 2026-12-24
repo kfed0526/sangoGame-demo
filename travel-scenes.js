@@ -122,7 +122,7 @@
   function tick(now){
     frame=0;
     if(!visible.size||document.hidden||reduced.matches)return;
-    if(now-last>=1000/30-1){
+    if(now-last>=(window.sangoLite?100:1000/30-1)){
       const modal=document.querySelector('#travel-view dialog[open]');
       for(const canvas of visible)if(!modal||modal.contains(canvas))draw(canvas,now/1000);
       last=now;

@@ -14,14 +14,19 @@
   <link rel="stylesheet" href="generals.css?v=8407a3352f2a">
   <link rel="stylesheet" href="travel-scenes.css?v=0453ee07e7f2">
   <link rel="stylesheet" href="palace.css?v=90248b8b7883">
-  <link rel="stylesheet" href="login.css?v=ff948b14e8a2">
+  <link rel="stylesheet" href="login.css?v=410264db9e90">
   <link rel="stylesheet" href="duel.css?v=f1c4e00e0277">
   <link rel="stylesheet" href="mobile.css?v=4cd765e76926">
   <link rel="stylesheet" href="handheld.css?v=0aed939981e7">
-  <link rel="stylesheet" href="reign.css?v=b08a4140979b">
+  <link rel="stylesheet" href="reign.css?v=006b4ce6e733">
   <link rel="stylesheet" href="guide.css?v=17e0b486a29f">
+  <link rel="stylesheet" href="imperial.css?v=867dfcebef11">
+  <link rel="stylesheet" href="ambition.css?v=5502e3d3c836">
+  <script defer src="ambition-model.js?v=ad393ba99a67"></script>
+  <script defer src="ambition.js?v=e5af9f119045"></script>
   <script defer src="install.js?v=ade8a3c840f3"></script>
-  <script defer src="login.js?v=223955331c14"></script>
+  <script defer src="cloud.js?v=c2dd8744507b"></script>
+  <script defer src="login.js?v=eb73e83b3978"></script>
   <template id="game-scripts">
   <script defer src="vendor/phaser.min.js"></script>
   <script defer src="campaign-model.js?v=037b393fd097"></script>
@@ -31,39 +36,41 @@
   <script defer src="bonds-model.js?v=9627875ec961"></script>
   <script defer src="combat.js?v=20835072d3e4"></script>
   <script defer src="gear-model.js?v=d823f95ce194"></script>
-  <script defer src="refinement.js?v=eb2643697871"></script>
+  <script defer src="refinement.js?v=6e2b0ebf3a2b"></script>
   <script defer src="research-model.js?v=01b352674bf6"></script>
   <script defer src="mission-model.js?v=a6804b52bfaf"></script>
   <script defer src="palace-model.js?v=2e890af3e2c6"></script>
   <script defer src="court-model.js?v=af2ba85c9a89"></script>
-  <script defer src="reign-model.js?v=d005265dd54d"></script>
+  <script defer src="reign-model.js?v=3d840d52a4e5"></script>
+  <script defer src="chronicles-model.js?v=56e81e69ae02"></script>
   <script defer src="nation-model.js?v=cf519710db2d"></script>
   <script defer src="nobility-model.js?v=65adc2bec862"></script>
   <script defer src="expedition-model.js?v=06e11dfee5ff"></script>
   <script defer src="travel-model.js?v=100c409669ac"></script>
-  <script defer src="generals-model.js?v=351866154409"></script>
-  <script defer src="guide.js?v=59a494e1c636"></script>
-  <script defer src="game.js?v=495d9548e124"></script>
-  <script defer src="generals.js?v=20a3f2d869e8"></script>
+  <script defer src="imperial-model.js?v=2ef472b763b9"></script>
+  <script defer src="generals-model.js?v=e523bddbcdf5"></script>
+  <script defer src="guide.js?v=c0bda02cc332"></script>
+  <script defer src="game.js?v=73ef38351ae1"></script>
+  <script defer src="generals.js?v=a193003b2d62"></script>
   <script defer src="campaign.js?v=6b9a7832ac97"></script>
   <script defer src="gear.js?v=431b2fe60527"></script>
   <script defer src="navigation.js?v=7d5f67d6b6d7"></script>
-  <script defer src="mobile.js?v=059b877a6803"></script>
-  <script defer src="forge.js?v=52d4df13df72"></script>
+  <script defer src="mobile.js?v=db5c8ad20a08"></script>
+  <script defer src="forge.js?v=c972936a2966"></script>
   <script defer src="city-map.js?v=56034fd3c55e"></script>
-  <script defer src="town-life.js?v=e2446c441526"></script>
+  <script defer src="town-life.js?v=cd2ee6201d84"></script>
   <script defer src="city.js?v=e2bd73eb4b55"></script>
-  <script defer src="palace-map.js?v=2a94f01a543b"></script>
+  <script defer src="palace-map.js?v=7826733c9381"></script>
   <script defer src="palace.js?v=7c50a9aff2dc"></script>
   <script defer src="troops.js?v=8b62fd82d9f0"></script>
   <script defer src="world.js?v=4d93be87b4a3"></script>
   <script defer src="shop.js?v=73300fb11466"></script>
   <script defer src="settings.js?v=67db51b5e263"></script>
-  <script defer src="backup.js?v=a24a867019b3"></script>
-  <script defer src="reign.js?v=bc197583b26b"></script>
+  <script defer src="backup.js?v=50b3ff8b74ef"></script>
+  <script defer src="reign.js?v=448209371900"></script>
   <script defer src="research.js?v=89d4a4736a56"></script>
   <script defer src="missions.js?v=04e46d6fb0ca"></script>
-  <script defer src="travel-scenes.js?v=0292639a48a3"></script>
+  <script defer src="travel-scenes.js?v=c0be1c8846e8"></script>
   <script defer src="travel.js?v=40880b975908"></script>
   <script defer src="vendor/three.min.js"></script>
   <script defer src="vendor/horse-gltf.js"></script>
@@ -73,10 +80,12 @@
   <script defer src="duel-riders.js?v=ea43758f99ce"></script>
   <script defer src="duel-scene.js?v=ee2ef7a90dde"></script>
   <script defer src="duel.js?v=bb2fd50fd397"></script>
+  <script defer src="imperial.js?v=eb0005410060"></script>
   </template>
   <link rel="manifest" href="app.webmanifest">
 </head>
 <body>
+  <dialog id="ambition" aria-label="帝御天下篇章選擇與立志篇"></dialog>
   <section id="login-screen" aria-labelledby="login-title">
     <form id="login-form">
       <h1 id="login-title">帝御天下</h1>
@@ -89,10 +98,21 @@
       </select>
       <p id="login-note" role="status">公開試玩 · 各服進度保存在此瀏覽器</p>
       <button id="login-submit" type="submit">進入遊戲</button>
+      <button id="login-register" type="button" hidden>建立新帳號</button>
       <small>無需帳號，請勿清除瀏覽器資料</small>
     </form>
   </section>
+  <dialog id="cloud-conflict" class="hand-panel" aria-labelledby="cloud-title">
+    <h3 id="cloud-title">選擇要保留的進度</h3>
+    <p id="cloud-comparison"></p>
+    <div class="hand-actions">
+      <button id="cloud-remote" class="city-primary" type="button">使用伺服器進度</button>
+      <button id="cloud-local" class="city-action" type="button">使用此裝置進度</button>
+      <button id="cloud-cancel" class="city-action" type="button">取消登入</button>
+    </div>
+  </dialog>
   <main class="shell" id="game-shell" hidden inert>
+    <a id="cloud-warning" href="#settings" hidden></a>
     <div id="save-warning" role="alert" class="hand-panel" hidden>存檔讀寫異常，已暫停寫入。請先停止遊玩，保留瀏覽器資料。關閉其他遊戲分頁後重新開啟，或到 <a href="#settings">設定查看備份</a>。</div>
     <div id="capital-bar">
       <div class="city-wallet" aria-label="城池資源">
@@ -146,6 +166,7 @@
       <section class="war-board" aria-label="天下局勢">
         <div class="war-heading"><strong>天下局勢</strong><span id="war-clock"></span></div>
         <div id="war-forces"></div>
+        <button type="button" id="reign-world" class="city-action">天下風雲</button>
         <details><summary id="war-summary"></summary>
           <p>每 5 分鐘各軍徵兵備糧，擇一方攻打鄰近據點。交戰據點在下一回合前守軍基礎生命降低 15%。我軍領地僅受邊境反攻。</p>
           <div id="war-reports"></div>
@@ -179,10 +200,16 @@
       <div class="city-heading"><h2 id="city-heading" tabindex="-1">城池經營</h2></div>
       <div class="shop-tabs city-tabs" role="tablist" aria-label="城池經營"><button id="city-tab-main" type="button" role="tab" aria-selected="true" aria-pressed="true" aria-controls="city-panel-main">主城</button><button id="city-tab-branch" type="button" role="tab" aria-selected="false" aria-pressed="false" aria-controls="city-panel-branch">分城</button><button id="city-tab-nation" type="button" role="tab" aria-selected="false" aria-pressed="false" aria-controls="city-panel-nation">王朝</button></div>
       <div id="city-panel-main" role="tabpanel" aria-labelledby="city-tab-main">
+      <nav class="edict-strip" aria-label="御前要務">
+        <button id="edict-open" type="button">帝王日報</button>
+        <button id="edict-road" type="button">七日帝王之路</button>
+        <button id="edict-tools" type="button">御用捷徑</button>
+      </nav>
       <section class="reign-entry" aria-label="太極殿">
         <button type="button" id="reign-open">早朝奏摺 <span id="reign-count"></span></button>
         <button type="button" id="reign-officers">武將心志</button>
         <button type="button" id="reign-history">帝御實錄</button>
+        <button type="button" id="reign-stories">天下風雲</button>
       </section>
       <nav class="mobile-quick" aria-label="主城捷徑">
         <a href="#summon">招募</a><a href="#travel">遊歷</a><a href="#campaign">征戰</a>
@@ -321,7 +348,7 @@
       <div class="collection-heading"><div><h3>三國名將</h3><p id="collection-count"></p><p>初始等級上限 Lv.20，兩次突破可到 Lv.60；最高 5 星、特技 Lv.10。重複武將轉為碎片，武魂覺醒為養成加成；金色、橘色武將專武需從裝備招募取得並穿戴。</p></div></div>
       <section class="formation-panel" aria-labelledby="formation-title">
         <div class="formation-header">
-          <div><h3 id="formation-title">出戰陣容 <span id="formation-count"></span></h3><p>配置最多三位武將共同出戰，前陣倒下由下一位接替。全空時試用趙雲。</p></div>
+          <div><h3 id="formation-title">出戰陣容 <span id="formation-count"></span></h3><p>配置最多三位武將共同出戰，前陣倒下由下一位接替。全空時試用趙雲。</p><button class="city-action" id="edict-team" type="button">推薦上陣</button></div>
           <div class="training-wallet"><span>兵書</span><strong id="training-manuals">100</strong><small>每抽 +5 · 試煉勝利 +20</small></div>
         </div>
         <p id="formation-power" class="formation-power"></p><label class="general-picker-filter">武將品質 <select id="formation-quality-filter"><option value="all">全部品質</option><option value="orange">橘色</option><option value="gold">金色</option><option value="purple">紫色</option><option value="blue">藍色</option></select></label><div class="formation-grid" id="formation-grid"></div>
@@ -369,6 +396,7 @@
         <section id="gear-refine-panel" class="gear-panel" aria-labelledby="gear-refine-heading">
           <div class="gear-panel-heading"><h3 id="gear-refine-heading" tabindex="-1">裝備精煉</h3><span id="gear-refine-target"></span></div>
           <dl id="gear-gems" class="gear-gems" aria-label="剩餘寶石"></dl>
+          <button type="button" id="edict-source" class="city-action">寶石與資源取得途徑</button>
           <div id="gear-refine-info" class="gear-refine-info"></div>
           <div class="gear-scrolls"><label><input id="gear-protection" type="checkbox"> 保護卷</label><label><input id="gear-luck" type="checkbox"> 幸運卷</label></div>
           <button id="gear-refine-button" class="gear-action" type="button" disabled>選擇精煉目標</button>
@@ -419,6 +447,7 @@
     <section id="settings-view" class="recruit shop-page" aria-labelledby="settings-heading" hidden>
       <div class="shop-heading"><div><h2 id="settings-heading" tabindex="-1">遊戲設定</h2></div></div>
       <button id="guide-replay" type="button" class="city-primary">重看新手引導</button>
+      <button id="edict-settings" type="button" class="city-action">捷徑與效能設定</button>
       <div class="settings-tabs" role="tablist" aria-label="遊戲設定">
         <button type="button" role="tab" id="settings-tab-session" aria-controls="settings-session" aria-selected="true">帳號與伺服器</button>
         <button type="button" role="tab" id="settings-tab-create" aria-controls="settings-create" aria-selected="false" tabindex="-1" hidden>建立帳號</button>
@@ -426,7 +455,16 @@
         <button type="button" role="tab" id="settings-tab-test" aria-controls="settings-test" aria-selected="false" tabindex="-1">測試模式</button>
       </div>
       <div id="settings-session" role="tabpanel" aria-labelledby="settings-tab-session">
-      <article class="shop-item"><h4 id="session-info">登入資訊</h4><button id="logout" type="button" class="city-primary">切換伺服器</button></article>
+      <article class="shop-item"><h4 id="session-info">登入資訊</h4><button id="switch-story" type="button" class="city-primary">切換篇章</button><button id="logout" type="button" class="city-primary">切換伺服器</button></article>
+      <section id="cloud-panel" class="hand-panel" hidden>
+        <h3>雲端存檔</h3>
+        <p id="cloud-status" role="status"></p>
+        <div class="hand-actions">
+          <button id="cloud-sync" class="city-primary" type="button">立即同步</button>
+          <button id="cloud-previous" class="city-action" type="button" hidden>查看上個雲端版本</button>
+        </div>
+        <p>換手機前請確認同步成功，再用相同帳號及伺服器登入。離線時進度只保存在此裝置。</p>
+      </section>
       <section class="hand-panel" aria-labelledby="backup-heading">
         <h3 id="backup-heading">進度備份</h3>
         <p>備份目前伺服器的城池、武將、裝備與遊戲進度，不含帳號、密碼或登入紀錄。換裝置或加入主畫面前，請先匯出。</p>
@@ -487,7 +525,7 @@
 
     <div class="layout" id="battle-view">
       <section class="game" aria-label="帝御天下戰鬥區">
-        <div class="battle-context"><div><h2 id="battle-context-title">首領試煉</h2><p id="battle-context-detail">擊敗夏侯惇，取得裝備與兵書。</p></div><a id="battle-context-link" class="library-link" href="#campaign">征戰關卡 →</a></div>
+        <div class="battle-context"><div><h2 id="battle-context-title">首領試煉</h2><p id="battle-context-detail">擊敗夏侯惇，取得裝備與兵書。</p></div><button id="edict-speed" type="button" class="city-action" aria-label="戰鬥速度">1×</button><a id="battle-context-link" class="library-link" href="#campaign">征戰關卡 →</a></div>
         <div class="arena" id="arena">
           <div id="stage" aria-hidden="true"></div>
           <div class="arena-shade" aria-hidden="true"></div>
@@ -525,7 +563,7 @@
           </div>
         </div>
 
-        <div class="skillbar" aria-label="戰鬥技能">
+          <div class="skillbar" aria-label="戰鬥技能">
           <button disabled type="button" class="skill" data-action="rend" style="--accent:#e8b96b"><span class="skill-top"><span class="skill-icon" aria-hidden="true">╱</span><kbd>1</kbd></span><strong>裂甲</strong><small>削弱戰甲</small><span class="skill-state">可用</span></button>
           <button disabled type="button" class="skill" data-action="follow" style="--accent:#73e5cc"><span class="skill-top"><span class="skill-icon" aria-hidden="true">✦</span><kbd>2</kbd></span><strong>龍膽斬</strong><small>破防後接招</small><span class="skill-state">等待破防</span></button>
           <button disabled type="button" class="skill" data-action="interrupt" style="--accent:#f4a477"><span class="skill-top"><span class="skill-icon" aria-hidden="true">ϟ</span><kbd>3</kbd></span><strong>震擊</strong><small>打斷怒斬</small><span class="skill-state">等待蓄力</span></button>
@@ -694,11 +732,16 @@
       </div>
     </form>
   </dialog>
+  <dialog id="edict" aria-labelledby="edict-title">
+    <header><div><small id="edict-date"></small><h2 id="edict-title">帝王日報</h2></div><button type="button" id="edict-close" aria-label="關閉">×</button></header>
+    <nav><button data-section="daily">日報</button><button data-section="road">七日之路</button><button data-section="tools">捷徑</button><button data-section="sources">資源</button></nav>
+    <div id="edict-note" role="status"></div><section id="edict-body"></section>
+  </dialog>
   <aside id="guide" hidden aria-labelledby="guide-title" aria-describedby="guide-copy">
     <article>
       <header><span id="guide-face" aria-hidden="true"></span>
         <div aria-live="polite"><small id="guide-step"></small><h2 id="guide-title"></h2></div>
-        <button id="guide-skip" type="button">結束引導</button>
+        <button id="guide-skip" type="button">跳過引導</button>
       </header>
       <p id="guide-copy"></p>
       <footer>
@@ -713,8 +756,9 @@
       <div id="reign-meters"></div>
     </header>
     <nav id="reign-nav" aria-label="太極殿事務">
-      <button data-pane="court">早朝奏摺</button><button data-pane="people">武將心志</button><button data-pane="book">帝御實錄</button>
+      <button data-pane="court">早朝奏摺</button><button data-pane="stories">天下風雲</button><button data-pane="people">武將心志</button><button data-pane="book">帝御實錄</button>
     </nav>
+    <div id="reign-guide" role="status" hidden></div>
     <div id="reign-notice" role="status"></div>
     <section id="reign-content"></section>
   </dialog>
