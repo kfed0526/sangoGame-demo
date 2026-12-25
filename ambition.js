@@ -4,6 +4,7 @@
   const one=sel=>panel.querySelector(sel);
   const path=window.SangoPath;
   const service=window.SangoService;
+  const family=window.SangoFamily;
   const pic=i=>`<img src="art/${m.portraits[i]}.png" alt="">`;
   const btn=(id,text,cls='')=>`<button type="button" data-do="${id}" class="${cls}">${text}</button>`;
   let request,key,resolveRuler,hero,revision,raw,busy=false,selected=0;
@@ -114,7 +115,7 @@
       <p>${s.face<3?'男':'女'} · ${m.homes[s.home]}出身 · ${s.service?service.lords[s.service.lord].name+'軍 '+service.rank(s.service).name:'在野'}</p>
       <b>體力 ${s.energy}/100　銅錢 ${s.money}</b></div></section>
       <div class="az-stats">${m.stats.map((name,i)=>`<div>${name}<b>${s.values[i]}</b></div>`).join('')}</div>
-      <div class="az-pathbar"><b>${titleOf()} · 名聲 ${path.read(s).fame}</b>
+      <div class="az-pathbar"><nav><b>${titleOf()} · 名聲 ${path.read(s).fame}</b>${btn('family','姻緣家宅')}</nav>
         <nav>${btn('learn','拜師技能')}${btn('friends','武將關係')}${btn('arena','單挑','az-main')}</nav></div>
       ${serviceBar()}
       <nav><b>${m.date(s.day)} · ${m.periods[s.period]}</b>${btn('rest','歇至明晨')}</nav>
@@ -185,6 +186,92 @@
       if(topic>=scenes[i].length-2)topic=0;
       scene();
     }
+  }
+  function familyPage(focus=''){
+    const f=family.read(hero),partner=f.partner;
+    const button=(kind,i,label,choice='',disabled=false)=>`<button type="button" data-do="kin-${kind}-${i}-${choice}" ${disabled?'disabled':''}>${label}</button>`;
+    const relations=family.people.map((p,i)=>{
+      if(partner!==null&&i!==partner)return '';
+      const love=f.love[i],who=family.name(f,i);
+      const {art,slot}=family.portrait(f,i);
+      const image=art?`<img src="art/${art}.png" alt="">`:`<div class="az-head" style="background-image:url(art/generals-purple.png);background-position:${slot%5*25}% ${slot>=5?100:0}%"></div>`;
+      return `<article id="kin-person-${i}">${image}<h2>${who}</h2>
+        <b>${p.job} · ${f.married?'伴侶':partner!==null?'已定情':love?'相識':'初見'}</b>
+        <p>情意 ${love}/12 · 家學天賦 ${m.stats[p.stat]} +4</p>
+        <progress max="12" value="${love}"></progress>
+        <p>「${f.married?p.vow:p.story}」</p>
+        ${love<12?'<nav>'+family.dates.map((v,j)=>button('date',i,v,j)).join('')+'</nav>':''}
+        ${f.married?'':partner===null?button('promise',i,love<4?'情意 4 可定情':'表明心意', '',love<4):
+          button('wed',i,love<8?'情意 8 可成婚':'成婚 · 40 錢','',love<8)+button('part',i,'解除婚約')}
+        </article>`;
+    }).join('');
+    const children=f.children.map((c,i)=>{
+      const years=family.age(hero,c),stage=c.lessons.length;
+      const heir=family.preview(hero,i);
+      const teach=stage<3&&years>=(stage+1)*6;
+      const stats=heir.values.map((v,j)=>m.stats[j]+' '+v).join('　');
+      return `<article id="kin-child-${i}">
+        ${years>=18?pic(c.face):''}<h2>${c.name}</h2>
+        <b>${c.face<3?'兒子':'女兒'} · ${years} 歲 · 家學 ${stage}/3</b>
+        <p>${c.lessons.map(j=>family.courses[j]).join('、')||'尚未啟蒙'}</p>
+        <p>接棒時的屬性</p><p>${stats}</p>
+        ${teach?`<label>家學方向<select id="course-${i}">${family.courses.map((v,k)=>`<option value="${k}">${v} · ${m.stats[k]} +4</option>`).join('')}</select></label>
+          ${button('study',i,'親授家學 · 體力 −15')}`:''}
+        ${years<18?button('years',i,'快轉至 '+(Math.floor(years/6)+1)*6+' 歲'):''}
+        ${stage===3?`<p>可承接 ${heir.money} 錢、名聲 ${heir.fame}、技藝熟練度各半。</p>${button('inherit',i,'預覽家主交接')}`:''}</article>`;
+    }).join('');
+    const childForm=f.married&&f.children.length<2?`<article id="kin-new"><h2>添丁入譜</h2>
+      ${f.love[partner]<10?'<p>與伴侶相處，情意達 10 即可迎接子女。</p>':`
+      <label>子女姓名<input id="kin-name" maxlength="8" placeholder="含姓氏，最多八個字"></label>
+      <label>成年造型<select id="kin-face">${['兒子 · 武者','兒子 · 文士','兒子 · 公子','女兒 · 武者','女兒 · 文士','女兒 · 名門'].map((v,j)=>`<option value="${j}">${v}</option>`).join('')}</select></label>
+      ${button('child',0,'迎接子女 · 20 錢')}`}</article>`:'';
+    const history=f.history.map((h,j)=>`<p>第 ${f.generation-j-1} 代 · ${h.name} 與 ${h.spouse} · 名聲 ${h.fame}<br>子女　${h.kids.join('、')}<br>${m.date(h.day)} 交棒</p>`).join('');
+    page('姻緣家宅','<section class="az-path az-home">'+`
+      <div class="az-hall"><h2>${hero.name} · 第 ${f.generation} 代</h2><b>${stamp()}</b></div>
+      <nav><b>體力 ${hero.energy} · ${hero.money} 錢 · 剩 ${4-hero.period} 次</b>${btn('kin-rest','歇息')}</nav>
+      <p role="status"></p>
+      ${history?`<details><summary>家譜 · 近期先輩</summary>${history}${hero.retired?button('restore',0,'回到上一代交棒前'):''}</details>`:''}
+      <p>相約、定情、成婚與添丁各用一次行動、10 體力。依對方心意邀約可多得 1 點情意。</p>
+      <div class="az-cards">${relations}</div>
+      ${f.married?`<h2>膝下子女 · ${f.children.length}/2</h2><p>滿 6、12、18 歲各開放一次家學，可補課。成年並修完三課後可交棒。</p>
+        <div class="az-cards">${children}${childForm}</div>`:''}
+      <nav>${btn('town','返回城鎮')}${btn('kin-rest','歇至明晨')}</nav></section>`,'town');
+    one('.az-home [role=status]').textContent=hero.log[0]||'庭前花正開，與有緣人相約出遊吧。';
+    if(focus&&one(focus)){
+      const card=one(focus);
+      if(card.getBoundingClientRect().bottom>panel.clientHeight){
+        const note=one('.az-home [role=status]').cloneNode(true);
+        card.append(note);card.scrollIntoView({block:'nearest'});
+      }
+    }
+  }
+  function familyClick(id){
+    const [,kind,index,option]=id.split('-');
+    const f=family.read(hero);
+    let i=+index,choice=+option,focus='';
+    if(kind==='child'){
+      i=+by('kin-face').value;choice=by('kin-name').value.trim();
+      focus='#kin-child-'+f.children.length;
+    }
+    if(kind==='study')choice=+by('course-'+i).value;
+    if(kind==='years'||kind==='study')focus='#kin-child-'+i;
+    if(kind==='date'||kind==='promise'||kind==='wed')focus='#kin-person-'+i;
+    if(kind==='years'){
+      const child=f.children[i],target=child.born+2160*(Math.floor(family.age(hero,child)/6)+1);
+      if(!confirm('全家將快轉至'+m.date(target)+'清晨。保留軍令進度，不會補發俸祿。確定推進遊戲日期？'))return;
+    }
+    if(kind==='wed'&&!confirm('與'+family.name(f,i)+'成婚，花費 40 銅錢。本代婚後無法更換伴侶。確定成婚？'))return;
+    if(kind==='part'&&!confirm('解除婚約後，雙方情意降至 2。確定解除？'))return;
+    if(kind==='inherit'){
+      const heir=family.preview(hero,i);
+      if(!confirm('由'+heir.name+'接任家主，承接 '+heir.money+' 錢、名聲 '+heir.fame+'。\n'+m.lessons.map((x,k)=>x.name+' '+heir.skills[k]+'/9').join('　')+
+        '\n原有官職、軍令、師徒、武將關係及戰績不繼承。只保留這次交棒前的存檔，會取代更早的備份。確定交棒？'))return;
+    }
+    if(kind==='restore'&&!confirm('將以交棒前的存檔覆蓋本代所有新進度，無法復原。確定回到上一代？'))return;
+    let next;
+    try{next=kind==='rest'?m.act(hero,'rest'):family.act(hero,kind,i,choice,stamp());}
+    catch(err){alertText(err.message);return;}
+    run(async()=>{await save(next);familyPage(focus);});
   }
   function serviceBar(){
     const c=hero.service,goal=service.goal(c);
@@ -306,6 +393,8 @@
   panel.onclick=e=>{
     const id=e.target.closest('button')?.dataset.do;
     if(!id||busy)return;
+    if(id==='family')familyPage();
+    if(id.startsWith('kin-'))familyClick(id);
     if(id==='town')town();
     if(id==='office')office();
     if(id==='duty'){

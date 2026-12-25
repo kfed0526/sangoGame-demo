@@ -72,6 +72,18 @@ body:has(#ambition[open]){overflow:hidden}
 .az-office details{margin:10px 0;font-size:14px}
 .az-office summary{cursor:pointer;color:var(--gold)}
 .az-office article b{display:block;clear:both}
+.az-home .az-hall{background-image:linear-gradient(transparent,#0c191bec),url(art/palace-beauty-garden.png)}
+.az-home .az-cards article{background:linear-gradient(145deg,#38252a,#111e22);overflow-wrap:anywhere}
+.az-home article img,.az-home article .az-head{width:78px;height:94px;float:right;object-fit:cover;object-position:top;margin-left:8px;border-radius:8px;border:1px solid #bd9464}
+.az-home article progress{clear:both;accent-color:#df8c87}
+#ambition .az-home :is(select,input){display:block;width:100%;min-width:0;font-size:16px;margin:6px 0}
+.az-home h2{font-size:20px;overflow-wrap:anywhere}
+.az-home>h2{margin-top:16px}
+.az-home nav button{margin-top:0}
+.az-home details{cursor:pointer;padding:10px;background:#182225;border:1px solid #8e734c;border-radius:8px}
+#ambition .az-home>nav button{flex:none;padding:7px 12px}
+#ambition .az-pathbar nav:first-child button{flex:none;padding-inline:8px}
+.az-home article nav{clear:both}
 #ambition :is(.az-pathbar,.az-path) nav{margin-top:8px}
 #ambition :is(.az-pathbar,.az-path) nav button{flex:1;font-size:15px;padding:6px 3px}
 .az-cards{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}

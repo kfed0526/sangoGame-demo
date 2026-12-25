@@ -2,6 +2,7 @@
   'use strict';
   const path=typeof module==='object'?require('./ambition-path'):root.SangoPath;
   const service=typeof module==='object'?require('./ambition-service'):root.SangoService;
+  const family=typeof module==='object'?require('./ambition-family'):root.SangoFamily;
   const portraits=['palace-prince-warrior','palace-prince-strategist','palace-prince',
     'palace-princess-warrior','palace-princess-strategist','palace-princess-court'];
   const stats=['武力','智力','統率','政治','魅力'];
@@ -48,6 +49,9 @@
       &&typeof s.style==='string'&&/^[\p{L}]{0,6}$/u.test(s.style)
       &&range(s.face,5)&&range(s.home,2)&&range(s.origin,2)
       &&track(s.skills,4)&&track(s.bonds,3)&&path.valid(s.path)&&service.valid(s.service,s.day)
+      &&family.valid(s.family,s.day)
+      &&(s.retired===undefined||s.retired&&s.retired.retired===undefined&&valid(s.retired)&&
+        s.retired.family?.generation+1===s.family?.generation&&s.retired.day<=s.day)
       &&Array.isArray(s.values)&&s.values.length===5&&s.values.every(v=>range(v,100))
       &&range(s.day,999999)&&range(s.period,4)&&range(s.energy,100)&&range(s.money,999999999)
       &&Array.isArray(s.log)&&s.log.length<=5&&s.log.every(t=>typeof t==='string'&&t.length<=128);
