@@ -1,5 +1,7 @@
 (function(root){
   'use strict';
+  const path=typeof module==='object'?require('./ambition-path'):root.SangoPath;
+  const service=typeof module==='object'?require('./ambition-service'):root.SangoService;
   const portraits=['palace-prince-warrior','palace-prince-strategist','palace-prince',
     'palace-princess-warrior','palace-princess-strategist','palace-princess-court'];
   const stats=['武力','智力','統率','政治','魅力'];
@@ -45,7 +47,7 @@
     return !!s&&s.version===1&&typeof s.name==='string'&&/^[\p{L}]{1,8}$/u.test(s.name)
       &&typeof s.style==='string'&&/^[\p{L}]{0,6}$/u.test(s.style)
       &&range(s.face,5)&&range(s.home,2)&&range(s.origin,2)
-      &&track(s.skills,4)&&track(s.bonds,3)
+      &&track(s.skills,4)&&track(s.bonds,3)&&path.valid(s.path)&&service.valid(s.service,s.day)
       &&Array.isArray(s.values)&&s.values.length===5&&s.values.every(v=>range(v,100))
       &&range(s.day,999999)&&range(s.period,4)&&range(s.energy,100)&&range(s.money,999999999)
       &&Array.isArray(s.log)&&s.log.length<=5&&s.log.every(t=>typeof t==='string'&&t.length<=128);
@@ -101,11 +103,12 @@
     const action=list[choice],{gain,cost,stat,points}=action;
     const xp=points===undefined?0:Math.min(action.xp,9-points);
     const improve=stat!==undefined&&s.values[stat]<100;
+    const duty=service.goal(s.service)===id;
     const reason=action.lock||(s.period===4?'天色已晚，請先歇息。':s.energy<cost?'體力不足，請先歇息。':
       s.money+gain<0?'銅錢不足。':id===6&&s.energy===100?'體力已滿。':
-      points===9&&(gain<0||!improve)?(id===4?'已是知己。':'技藝已滿級。'):
+      points===9&&(gain<0||(!improve&&!duty))?(id===4?'已是知己。':'技藝已滿級。'):
       xp===1&&action.xp===2?'只差 1 點，選免費行動即可。':
-      !improve&&stat!==undefined&&points===undefined?'此項屬性已滿。':'');
+      !improve&&!duty&&stat!==undefined&&points===undefined?'此項屬性已滿。':'');
     const energy=Math.min(100-s.energy,-cost);
     const delta=(label,v)=>label+(v>0?' +':' ')+v;
     const label=[delta('體力',energy),gain&&delta('銅錢',gain),improve&&stats[stat]+' +1',
@@ -152,6 +155,7 @@
   }
   function act(s,id,choice=0,answer){
     if(!valid(s))throw Error('存檔異常');
+    if(s.path?.duel)throw Error('請先完成單挑');
     const next={...s,values:s.values.slice(),...progress(s)};
     let note;
     if(id==='rest'){
@@ -185,7 +189,7 @@
       note=e.title+' · '+e.name+'　'+milestone+e.text+' '+e.label;
     }
     next.log=[date(s.day)+' '+periods[s.period]+' ｜ '+note,...s.log].slice(0,5);
-    return next;
+    return service.advance(next,id);
   }
   const api={portraits,stats,origins,homes,periods,sites,date,valid,attributes,create,effect,act,options,guests,lessons,progress,rank,relations,challenge};
   if(typeof module==='object')module.exports=api;

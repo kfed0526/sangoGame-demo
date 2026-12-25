@@ -2,12 +2,14 @@
   'use strict';
   const m=window.SangoAmbition,by=id=>document.getElementById(id),panel=by('ambition');
   const one=sel=>panel.querySelector(sel);
+  const path=window.SangoPath;
+  const service=window.SangoService;
   const pic=i=>`<img src="art/${m.portraits[i]}.png" alt="">`;
   const btn=(id,text,cls='')=>`<button type="button" data-do="${id}" class="${cls}">${text}</button>`;
   let request,key,resolveRuler,hero,revision,raw,busy=false,selected=0;
   const storage=()=>request?'帳號存檔':'此瀏覽器存檔';
   function page(title,content,back='menu'){
-    panel.innerHTML=`<div class="az-wrap"><header>${btn(back,back==='logout'?'切換伺服器':'‹ 篇章')}<b>${title}</b><small>${storage()}</small></header>
+    panel.innerHTML=`<div class="az-wrap"><header>${btn(back,back==='logout'?'切換伺服器':back==='town'?'‹ 城鎮':'‹ 篇章')}<b>${title}</b><small>${storage()}</small></header>
       <div role="alert"></div>${content}</div>`;
     panel.scrollTop=0;
   }
@@ -104,13 +106,17 @@
     portrait();refresh();
   }
   function town(keepPosition=false){
+    if(hero.path?.duel){battle();return;}
     const scroll=panel.scrollTop;
     const s=hero;
     page('立志篇 · '+m.origins[s.origin],`<div class="az-town">
       <section class="az-person">${pic(s.face)}<div><h2>${s.name} ${s.style?'字 '+s.style:''}</h2>
-      <p>${s.face<3?'男':'女'} · ${m.homes[s.home]}出身 · 在野</p>
+      <p>${s.face<3?'男':'女'} · ${m.homes[s.home]}出身 · ${s.service?service.lords[s.service.lord].name+'軍 '+service.rank(s.service).name:'在野'}</p>
       <b>體力 ${s.energy}/100　銅錢 ${s.money}</b></div></section>
       <div class="az-stats">${m.stats.map((name,i)=>`<div>${name}<b>${s.values[i]}</b></div>`).join('')}</div>
+      <div class="az-pathbar"><b>${titleOf()} · 名聲 ${path.read(s).fame}</b>
+        <nav>${btn('learn','拜師技能')}${btn('friends','武將關係')}${btn('arena','單挑','az-main')}</nav></div>
+      ${serviceBar()}
       <nav><b>${m.date(s.day)} · ${m.periods[s.period]}</b>${btn('rest','歇至明晨')}</nav>
       <div class="az-map">${m.sites.map((site,i)=>`<button data-do="site${i}" style="left:${site.x}%;top:${site.y}%">${site.name}</button>`).join('')}</div>
       <p role="status"></p><section class="az-action"></section>
@@ -180,10 +186,161 @@
       scene();
     }
   }
+  function serviceBar(){
+    const c=hero.service,goal=service.goal(c);
+    const task=!c?'出仕 · 投靠勢力':c.step===2?'任務完成 · 回報主公':c.reported===hero.day?'主公府 · 今日已回報':
+      c.order===null?'主公府 · 領取軍令':service.stepNames[goal]+' · '+(c.step+1)+'/2';
+    if(goal===undefined)return `<nav class="az-duty">${btn('office',task,c?.step===2?'az-main':'')}</nav>`;
+    return `<nav class="az-duty">${btn('office','主公府')}${btn('duty',task,'az-main')}</nav>`;
+  }
+  function dutyEstimate(order,step){
+    const remaining=order.steps.slice(step);
+    if(!remaining.length)return '軍令已完成，回報不消耗行動。';
+    const cost=remaining.reduce((sum,id)=>sum+(id===7?25:Math.min(...m.options(hero,id).map(o=>o.cost))),0);
+    const more=cost>hero.energy||remaining.length>4-hero.period;
+    return '至少 '+remaining.length+' 次行動、'+cost+' 體力'+(more?'，可歇息後繼續。':'。');
+  }
+  function lordPic(t){
+    return `<div class="az-head" style="background-image:url(art/generals-${t.slot===0?'atlas':'gold'}.png);background-position:${t.slot%5*25}% ${Math.floor(t.slot%10/5)*100}%"></div>`;
+  }
+  function office(){
+    const c=hero.service;
+    let body='';
+    if(!c){
+      body=`<div class="az-cards">${service.lords.map((t,i)=>{
+        const reason=service.requirement(hero,i);
+        return `<article>${lordPic(t)}<h2>${t.name} · ${t.seat}</h2><p>「${t.motto}」</p>
+          <b>${t.perk}</b><p>優先軍令 · ${service.orders[t.special].name}</p>
+          <button class="az-main" data-do="gov-join-${i}" ${reason?'disabled':''}>${reason||'投效'+t.name}</button></article>`;
+      }).join('')}</div><p>一次效力一位主公。投效後從軍吏做起，仍可自由探索城鎮。</p>`;
+    }else{
+      const lord=service.lords[c.lord],rank=service.rank(c),next=service.ranks.find(r=>r.merit>c.merit);
+      body=`<div class="az-cards"><article>${lordPic(lord)}<h2>${lord.name}軍 · ${rank.name}</h2>
+        <p>功勳 ${c.merit} · ${next?'再得 '+(next.merit-c.merit)+' 升任'+next.name:'官至大將軍'}</p>
+        <b>俸祿 ${rank.pay} 錢 · 回報 ${c.days}/3</b><p>${lord.perk}</p></article></div>
+        <details><summary>官階與俸祿</summary>${service.ranks.map(r=>`<p>${r.name} · 功勳 ${r.merit} · 俸祿 ${r.pay} 錢</p>`).join('')}</details>
+        <p>每日可回報一令，未完成可跨日。每回報三次，按當時官階另發俸祿。</p>
+        <b>今日剩 ${4-hero.period} 次行動 · 體力 ${hero.energy}</b>`;
+      if(c.reported===hero.day)body+='<p>今日已回報，明晨再來領命。</p>';
+      else body+=`<div class="az-cards">${service.orders.map((order,i)=>{
+        if(c.order!==null&&c.order!==i)return '';
+        const r=service.reward(hero,i);
+        const steps=order.steps.map((step,j)=>(j<c.step?'✓ ':'')+service.stepNames[step]).join(' → ');
+        const button=c.order===null?btn('gov-take-'+i,'領命','az-main'):
+          c.step===2?btn('gov-report','回報領賞','az-main'):btn('duty','前往'+service.stepNames[service.goal(c)],'az-main');
+        return `<article><h2>${order.name}</h2>${lord.special===i?'<b>優先軍令 · 已加 3 功勳</b>':''}
+          <p>${order.story}</p><b>${steps}</b><p>${dutyEstimate(order,c.step)}</p><p>功勳 +${r.merit} · 名聲 +${r.fame} · 銅錢 +${r.money}</p>
+          <p>${m.lessons[order.skill].name}每級多得 5 錢，已計入。</p>${button}</article>`;
+      }).join('')}</div>`;
+      body+=`<nav>${btn('sleep','歇息至明晨')}${c.reported!==hero.day?btn('gov-leave','辭官'):''}</nav>`;
+    }
+    page(c?'主公府':'選擇主公',`<section class="az-path az-office">
+      <div class="az-hall"><h2>${c?service.lords[c.lord].seat+' · 主公府':'良禽擇木'}</h2>
+      <b>${stamp()} · 名聲 ${path.read(hero).fame}</b></div>
+      <p role="status"></p>${body}</section>`,'town');
+    one('.az-office [role=status]').textContent=hero.log[0]||'可憑名聲、所學技藝或酒館交情出仕。';
+  }
+  const titleOf=()=>path.titles.filter(([f])=>f<=path.read(hero).fame).at(-1)[1];
+  const stamp=()=>m.date(hero.day)+' '+m.periods[hero.period];
+  const avatar=t=>`<div class="az-head" style="background-position:${t.slot%5*25}% ${Math.floor(t.slot/5)*100}%"></div>`;
+  const pathTabs={learn:'拜師技能',friends:'武將關係',arena:'單挑'};
+  function pathPage(tab){
+    const p=path.read(hero),next=path.titles.find(([f])=>f>p.fame);
+    const kind=tab==='arena'?'duel':tab==='learn'?'teach':'oath';
+    const hints={
+      learn:'可向多位名師學藝。到酒館交友、武館或書院修練，每次請益提升一級，三級出師。絕技每場各限一次。',
+      friends:'酒館對談、設宴或切磋獲勝可增加好感。成為知己後可結義，獲得永久助益。',
+      arena:'每場消耗 1 次行動與 25 體力。首勝每人另加 5 名聲，十回合後以剩餘氣血比例決勝，平手算負。'
+    };
+    let cards=(tab==='arena'?path.rivals:path.teachers).map((t,i)=>{
+      const q=path.quote(hero,kind,i),bond=hero.bonds?.[i]??0,level=p.levels[i];
+      const rel=bond?m.relations[m.rank(bond)]:'未相識';
+      const state=level===3?'已出師':level?'師徒':'尚未拜師';
+      let detail;
+      if(kind==='duel'){
+        detail=`${t.style} · 氣血 ${t.hp} · ${p.wins[i]} 勝<p>偏好${path.moves[t.fav]} · 勝利名聲 +${t.reward+(p.wins[i]?0:5)+(p.oaths[2]?5:0)}</p>`;
+      }else if(kind==='teach'){
+        detail=`${t.art} · ${level?level+' 級':'未習得'}<p>${t.tip}</p>
+          <p>${state} · 好感 ${bond}/9 · ${t.skills.map(j=>m.lessons[j].name+m.rank(hero.skills?.[j]??0)+'級').join('、')}</p>`;
+      }else{
+        detail=`${rel} · 好感 ${bond}/9 · ${state}
+          <progress value="${bond}" max="9"></progress><p>${m.guests[i].perk} ${m.rank(bond)*(i===2?4:3)} ${i===2?'錢':'點'}</p>
+          <p>${p.oaths[i]?'已結義':'結義後'} · ${t.oath}</p>`;
+      }
+      return `<article>${avatar(t)}<h2>${t.name}</h2>${detail}
+        <button type="button" class="az-main" data-do="path-${kind}-${i}" ${q.reason?'disabled':''}>
+        ${q.reason||q.label+' · 體力 −'+q.energy}</button></article>`;
+    }).join('');
+    if(tab==='friends')path.rivals.forEach((r,i)=>{
+      if(!r.perk)return;
+      const wins=p.wins[i];
+      cards+=`<article>${avatar(r)}<h2>${r.name}</h2>${wins>=3?'武友':wins?'相識':'未交手'} · ${wins} 勝
+        <p>${wins>=3?'已獲得':'切磋取勝三次後獲得'} · ${r.perk}</p></article>`;
+    });
+    page('立志篇 · '+pathTabs[tab],`<section class="az-path">
+      <b>${titleOf()} · 名聲 ${p.fame}</b>　${p.wins.reduce((a,b)=>a+b,0)} 勝 ${p.losses} 敗
+      <p>${next?'再得 '+(next[0]-p.fame)+' 名聲可晉升「'+next[1]+'」':'已達最高聲望'} · 體力 ${hero.energy} · 剩 ${4-hero.period} 次</p>
+      <nav>${Object.entries(pathTabs).map(([k,v])=>btn(k,v,k===tab?'az-main':'')).join('')}</nav>
+      ${hero.period===4||hero.energy<10?btn('sleep','歇息至明晨','az-main'):''}
+      <p role="status"></p><p>${hints[tab]}</p>
+      ${tab==='arena'&&hero.service?.step===2?serviceBar():''}
+      <div class="az-cards">${cards}</div>
+      <nav>${btn('town','返回城鎮')}${hero.period<4&&hero.energy>=10?btn('sleep','歇息至明晨'):''}</nav></section>`,'town');
+    one('.az-path [role=status]').textContent=hero.log[0]||'先到酒館結交武將，或找張飛切磋。';
+  }
+  function battle(){
+    const p=hero.path,d=p.duel,t=path.rivals[d.foe];
+    const side=(pic,name,hp,max)=>`<div>${pic}<b>${name}</b><progress value="${hp}" max="${max}"></progress>${hp} / ${max}</div>`;
+    const reveal=p.oaths[1]||d.round%2===0;
+    page('校場 · 第 '+(d.round+1)+' 回合',`<section class="az-path az-fight">
+      <div class="az-versus">${side(pic(hero.face),hero.name,d.hp,path.maxHp(p))}<strong>對</strong>${side(avatar(t),t.name,d.enemy,t.hp)}</div>
+      <p role="status"></p><h2>${t.name} · ${reveal?'準備'+path.moves[d.intent]:'招式未明'}</h2>
+      <p>${reveal?'看準時機，選擇克制對手的招式。':'對手偏好'+path.moves[t.fav]+'，也可用絕技應對。'}</p>
+      <nav>${path.moves.map((name,i)=>btn('move'+i,name+'<small>剋'+path.moves[(i+1)%3]+'</small>')).join('')}</nav>
+      ${path.teachers.map((t,i)=>p.levels[i]?`<button class="az-main" data-do="move${i+3}" ${d.used[i]?'disabled':''}>${t.art} · ${p.levels[i]} 級<small>${d.used[i]?'已施放':t.tip}</small></button>`:'').join('')}
+      <p>每招自動保存。十回合後氣血比例較高者勝。</p>
+      ${btn('yield','認輸')}</section>`);
+    one('.az-fight [role=status]').textContent=d.last;
+  }
   panel.oncancel=e=>e.preventDefault();
   panel.onclick=e=>{
     const id=e.target.closest('button')?.dataset.do;
     if(!id||busy)return;
+    if(id==='town')town();
+    if(id==='office')office();
+    if(id==='duty'){
+      const goal=service.goal(hero.service);
+      if(goal===7)pathPage('arena');
+      else if(goal!==undefined){
+        town();choose(goal);
+        one('.az-action').scrollIntoView({block:'start'});
+      }
+    }
+    if(id.startsWith('gov-')){
+      const [,kind,index]=id.split('-');
+      if(kind==='leave'&&!confirm('辭官將清除本勢力的官階、功勳、俸祿進度與任務。保留名聲、技藝與交情。確定辭官？'))return;
+      if(kind==='join'&&!confirm('確定投效'+service.lords[index].name+'？改投其他主公需要先辭官，官階與功勳會重算。'))return;
+      run(async()=>{
+        await save(service.action(hero,kind,+index,stamp()));
+        office();
+      });
+    }
+    if(Object.hasOwn(pathTabs,id))pathPage(id);
+    if(id.startsWith('path-'))run(async()=>{
+      const [,kind,index]=id.split('-');
+      await save(path.begin(hero,kind,+index,stamp()));
+      if(hero.path.duel)battle();
+      else pathPage(kind==='teach'?'learn':'friends');
+    });
+    if(id.startsWith('move')||id==='yield'){
+      if(id==='yield'&&!confirm('認輸會記為一敗，確定結束切磋？'))return;
+      run(async()=>{
+        const time=m.date(hero.day)+' '+m.periods[hero.period-1];
+        await save(path.play(hero,id==='yield'?6:+id.slice(4),time));
+        if(hero.path.duel)battle();
+        else pathPage('arena');
+      });
+    }
     if(id==='menu')menu();
     if(id==='logout')by('logout').click();
     if(id==='ruler'){panel.close();resolveRuler?.();resolveRuler=null;}
