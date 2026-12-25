@@ -103,7 +103,8 @@
     };
     portrait();refresh();
   }
-  function town(){
+  function town(keepPosition=false){
+    const scroll=panel.scrollTop;
     const s=hero;
     page('立志篇 · '+m.origins[s.origin],`<div class="az-town">
       <section class="az-person">${pic(s.face)}<div><h2>${s.name} ${s.style?'字 '+s.style:''}</h2>
@@ -112,21 +113,72 @@
       <div class="az-stats">${m.stats.map((name,i)=>`<div>${name}<b>${s.values[i]}</b></div>`).join('')}</div>
       <nav><b>${m.date(s.day)} · ${m.periods[s.period]}</b>${btn('rest','歇至明晨')}</nav>
       <div class="az-map">${m.sites.map((site,i)=>`<button data-do="site${i}" style="left:${site.x}%;top:${site.y}%">${site.name}</button>`).join('')}</div>
-      <section class="az-action"></section>
-      <p role="status"></p><details><summary>行旅手記 · 最近五次</summary></details></div>`);
-    one('[role=status]').textContent=s.log[0]||'點選城中地點探索。每日可行動四次，歇至明晨回滿體力。';
+      <p role="status"></p><section class="az-action"></section>
+      <details><summary>行旅手記 · 最近五次</summary></details></div>`);
+    one('[role=status]').textContent=s.log[0]||'每日可行動四次。同一門技藝自修三次，升到 1 級就能接市集新差事。';
     for(const line of s.log){
       const p=document.createElement('p');p.textContent=line;one('details').append(p);
     }
     choose(selected);
+    if(keepPosition)panel.scrollTop=scroll;
+  }
+  const scenes={
+    0:['dojo','校場試招','槍術','騎射'],
+    1:['academy','先生策問','兵法','政略'],
+    4:['inn','圍爐夜話',...m.guests.map(g=>g.name)]
+  };
+  let topic=0;
+  function scene(result=false){
+    const [image,title,...tabs]=scenes[selected];
+    const choice=topic*2,e=m.effect(hero,selected,choice);
+    const q=m.challenge(hero,selected,choice);
+    const prompt=result?hero.log[0]:q.prompt;
+    const controls=result?btn('again',hero.period===4?'歇息至明晨':'繼續','az-main'):
+      e.reason?'':selected===0?
+      '<div class="az-track"><i></i></div>'+btn('strike',topic?'放箭':'出槍','az-main'):
+      q.answers.map((a,j)=>btn('answer'+j,a)).join('');
+    const bonus=e.points<8?'，成功再加 1 點'+(selected===4?'好感':'熟練'):'';
+    one('.az-scene').innerHTML=`
+      <div class="az-art"><img src="art/ambition-${image}.png" alt="${m.sites[selected].name}"><strong>${title}</strong>
+        <nav>${tabs.map((name,j)=>btn('topic'+j,name,j===topic?'az-main':'')).join('')}</nav>
+      </div>
+      <div class="az-conversation"><b>${e.title} · ${result?'行動結果':e.badge+' '+e.points+'/9'}</b>
+        <p role="status"></p><div class="az-replies">${controls}</div>
+        ${result||e.reason?'':'<small>消耗 1 次行動 · '+e.label+bonus+'</small>'}
+      </div>`;
+    one('.az-conversation p').textContent=result?prompt:e.reason||prompt;
   }
   function choose(i){
+    if(i!==selected)topic=0;
     selected=i;
-    const site=m.sites[i],effect=m.effect(hero,i);
+    const site=m.sites[i],list=m.options(hero,i);
     panel.querySelectorAll('.az-map button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
-    one('.az-action').innerHTML=`<div><b>${site.name}　·　剩 ${4-hero.period} 次行動</b>
-      <p>${site.story}</p><span>${effect.reason||effect.label}</span></div>${btn('act',site.act,'az-main')}`;
-    one('[data-do=act]').disabled=!!effect.reason;
+    const hint=['每 3 點熟練升一級，滿級為 3 級。','每 3 點熟練升一級，滿級為 3 級。','','',
+      '每 3 點好感提升一階，從相熟到好友、知己。','工錢已計入技藝和劉備的引薦加成。',''][i];
+    const groups=new Map();
+    list.forEach((option,j)=>{
+      if(!groups.has(option.title))groups.set(option.title,[]);
+      groups.get(option.title).push([j,m.effect(hero,i,j)]);
+    });
+    const cards=Array.from(groups.values(),rows=>{
+      const a=rows[0][1],guest=m.guests[a.bond];
+      const portrait=guest?`<i style="background-position:${guest.slot%5*25}% ${Math.floor(guest.slot/5)*100}%"></i>`:'';
+      const meter=a.points===undefined?'':`<span>${a.badge} · ${a.points}/9</span>
+        <progress value="${a.points}" max="9"></progress>`;
+      const actions=rows.map(([j,e])=>`<button data-do="act${j}" ${e.reason?'disabled':''}>
+        <b>${e.name}</b><small>${e.reason||e.label.split(' · ').map(part=>'<span>'+part+'</span>').join(' ')}</small></button>`).join('');
+      return `<article>${portrait}<b>${a.title}</b> ${meter}<p>${a.detail}</p>
+        ${guest?'<blockquote>'+a.text+'</blockquote>':''}<div>${actions}</div></article>`;
+    });
+    one('.az-action').innerHTML=`<div class="az-tools"><div><b>${site.name} · 剩 ${4-hero.period} 次</b>
+      <p>體力 ${hero.energy}　銅錢 ${hero.money}</p></div>
+      ${btn('map','地圖')}${btn('sleep','歇息至明晨',hero.period===4?'az-main':'')}</div>
+      ${scenes[i]?'<div class="az-scene"></div><div><b>快速行動</b></div>':''}
+      ${hint?'<div>'+hint+'</div>':''}${cards.join('')}`;
+    if(scenes[i]){
+      if(topic>=scenes[i].length-2)topic=0;
+      scene();
+    }
   }
   panel.oncancel=e=>e.preventDefault();
   panel.onclick=e=>{
@@ -136,9 +188,30 @@
     if(id==='logout')by('logout').click();
     if(id==='ruler'){panel.close();resolveRuler?.();resolveRuler=null;}
     if(id==='hero')run(load);
-    if(id.startsWith('site'))choose(+id.slice(4));
-    if(id==='rest'||id==='act')run(async()=>{
-      await save(m.act(hero,id==='rest'?'rest':selected));town();
+    if(id.startsWith('site')){
+      choose(+id.slice(4));
+      one(scenes[selected]?'.az-action':'.az-action article').scrollIntoView({block:scenes[selected]?'start':'nearest'});
+    }
+    if(id.startsWith('topic')){topic=+id.slice(5);scene();}
+    if(id==='again'&&hero.period<4)scene();
+    if(id==='strike'||id.startsWith('answer')){
+      let answer;
+      if(id==='strike'){
+        const bar=one('.az-track').getBoundingClientRect(),pin=one('.az-track i').getBoundingClientRect();
+        answer=Math.round(100*(pin.left+pin.width/2-bar.left)/bar.width);
+      }else answer=+id.slice(6);
+      run(async()=>{
+        await save(m.act(hero,selected,topic*2,answer));
+        town(true);scene(true);
+        one('.az-conversation').scrollIntoView({block:'nearest'});
+      });
+    }
+    if(id==='map')one('.az-map').scrollIntoView({block:'center'});
+    const rest=id==='rest'||id==='sleep'||(id==='again'&&hero.period===4);
+    if(rest||id.startsWith('act'))run(async()=>{
+      await save(rest?m.act(hero,'rest'):m.act(hero,selected,+id.slice(3)));
+      town(!rest);
+      if(!rest)one('[role=status]').scrollIntoView({block:'nearest'});
     });
   };
   by('switch-story').onclick=menu;

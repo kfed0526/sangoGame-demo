@@ -47,6 +47,41 @@ body:has(#ambition[open]){overflow:hidden}
 .az-action button{flex:none}
 .az-action span,.az-town summary{color:#f4cf84;font-size:14px}
 .az-town summary{cursor:pointer}
+#ambition .az-action{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr))}
+.az-action>div{grid-column:1/-1}
+.az-action article{padding:12px;border:1px solid #a481495f;border-radius:8px;background:linear-gradient(135deg,#213938,#0a191c)}
+.az-action progress{display:block;width:calc(100% - 78px);height:8px;accent-color:#efc979;margin:5px 0}
+.az-action article i{float:right;width:62px;height:70px;background:url(art/generals-atlas.png) no-repeat;background-size:500% 200%;border-radius:6px;border:1px solid #987a4b}
+.az-action blockquote{font-size:14px;color:#f6e4ba;margin:8px 0;clear:both}
+.az-action article div{clear:both;display:grid;gap:6px}
+#ambition .az-action article button{max-width:none;width:100%;display:flex;align-items:center;gap:10px;padding:7px 9px;text-align:left;background:#342918}
+.az-action article button b{white-space:nowrap}
+.az-action article button small{font-size:13px;color:#fff0d6}
+#ambition .az-action small span{display:inline-block;font-size:13px;color:#fff0d6;margin-right:4px}
+.az-tools{display:flex;align-items:center;gap:5px;position:sticky;top:0;background:#102527;z-index:1;padding:5px 0}
+.az-tools>div{flex:1}
+#ambition .az-tools button{font-size:14px;padding:5px}
+#ambition .az-tools p{margin:0;font-size:13px}
+.az-action article{scroll-margin-top:80px}
+.az-scene{border:1px solid #9b804b;border-radius:9px;background:#09191b;overflow:hidden}
+.az-art{position:relative;isolation:isolate}
+.az-art img{width:100%;display:block;aspect-ratio:1.5;object-fit:cover}
+.az-art:after{content:"";position:absolute;inset:0;background:linear-gradient(#08151177,transparent 26%,transparent 62%,#09191bf5);pointer-events:none}
+.az-art strong{position:absolute;top:8px;left:12px;z-index:1;font-size:clamp(18px,4vw,32px);text-shadow:0 2px 4px #000}
+.az-art nav{position:absolute;inset:auto 8px 5px;z-index:1}
+#ambition .az-art button{flex:1;padding:5px;font-weight:bold;box-shadow:0 3px 12px #0006}
+.az-conversation{padding:10px 12px 14px;color:#efcf94}
+#ambition .az-conversation p{color:#fff3d7;font-size:16px}
+.az-replies{display:flex;flex-wrap:wrap;gap:7px}
+.az-replies button{flex:1 1 185px}
+#ambition .az-scene button{max-width:none}
+.az-conversation small{display:block;margin-top:8px;color:#b3d6ce}
+.az-track{position:relative;flex:1 0 100%;height:18px;margin:10px 0;background:linear-gradient(90deg,#5b3430 35%,#e8b34f 35% 65%,#5b3430 65%);border-radius:10px}
+.az-track i{position:absolute;top:-5px;bottom:-5px;width:5px;background:white;border-radius:4px;box-shadow:0 0 6px #111;transform:translateX(-50%);animation:az-target 1.35s linear infinite alternate}
+@keyframes az-target{from{left:1%}to{left:99%}}
+@media(prefers-reduced-motion:reduce){.az-track i{animation:none;left:50%}}
+#ambition .az-action button:disabled{opacity:.75;background:#162222}
+#ambition .az-town [role=status]{border-left:2px solid var(--gold);padding-left:10px;color:#ffe4af}
 @media(max-width:650px){
  .az-wrap{padding-inline:10px}
  #ambition header{font-size:15px}
